@@ -1,8 +1,8 @@
 // Motor de regras (sem DOM). P = jogador, B = bot.
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const other = k => (k === 'P' ? 'B' : 'P');
-const song = c => SONGS[c.id - 1];
-const mkSide = (songs, specs) => ({ deck: shuffle(songs.map(id => ({ id, v: [...SONGS[id - 1].s] }))), grave: [], specials: [...specs], used: [], cur: null, extra: null });
+const song = c => SONG_BY_ID[c.id];
+const mkSide = (songs, specs) => ({ deck: shuffle(songs.map(id => ({ id, v: [...SONG_BY_ID[id].s] }))), mine: 0, grave: [], specials: [...specs], used: [], cur: null, extra: null });
 
 const Eng = {
   newGame(pS, pE, bS, bE) { return { P: mkSide(pS, pE), B: mkSide(bS, bE), attacker: 'P', round: 0, ties: 0, over: null }; },
@@ -16,13 +16,14 @@ const Eng = {
   botSpecial(S, sk) {
     const s = S.B; if (!s.specials.length || Math.random() > 0.45) return null;
     const v = s.cur.v[sk], lv = song(s.cur).lv, low = lv === 'Beginner' || lv === 'Basic';
-    const ok = s.specials.filter(x => ({ surv: v === 0, roul: v <= 1, duo: v <= 4, slow: sk === 1, speed: sk === 2, mine: SHOCK.includes(s.cur.id), nerf: low && sk < 3, rev: v <= 2 })[x]);
+    const ok = s.specials.filter(x => ({ surv: v === 0, roul: v <= 1, duo: v <= 4, slow: sk === 1, speed: sk === 2, mine: s.mine <= 0, thaw: sk === 4, nojump: sk === 3, worm: sk === 5, nerf: low && sk < 3, rev: v <= 2 })[x]);
     return ok.length ? ok[Math.random() * ok.length | 0] : null;
   },
   // Resolve uma rodada. sp = { P: chaveEspecial|null, B: chaveEspecial|null }
   resolve(S, sk, sp) {
     const R = { sk, sp, notes: [], ids: {} }, nm = k => (k === 'P' ? 'Você' : 'Bot');
     for (const k of 'PB') if (sp[k]) { const s = S[k]; s.specials.splice(s.specials.indexOf(sp[k]), 1); s.used.push(sp[k]); R.notes.push(`${nm(k)} usou ${SPECIALS[sp[k]].n}`); }
+    for (const k of 'PB') if (sp[k] === 'mine') { S[k].mine = MINE_DURATION; R.notes.push(`${nm(k)}: Shock Arrow ativo ${MINE_DURATION === Infinity ? 'até o fim da partida' : 'por ' + MINE_DURATION + ' rodadas'}`); }
     for (const k of 'PB') if (sp[k] === 'roul') { const s = S[k]; s.deck.push(s.cur); shuffle(s.deck); s.cur = s.deck.shift(); }
     for (const k of 'PB') if (sp[k] === 'duo') { S[k].extra = S[k].deck.shift() || null; if (!S[k].extra) R.notes.push(`${nm(k)}: deck sem cartas para o Duo`); }
     const V = {}, E = {}, cnt = x => (sp.P === x) + (sp.B === x);
@@ -31,12 +32,13 @@ const Eng = {
       const f = (arr, c) => { const lv = song(c).lv; if (lv !== 'Beginner' && lv !== 'Basic') for (let i = 0; i < 3; i++) arr[i] = Math.floor(arr[i] / 2); };
       for (const k of 'PB') { f(V[k], S[k].cur); if (E[k]) f(E[k], S[k].extra); } }
     if (cnt('rev') === 1) { [V.P, V.B] = [V.B, V.P]; R.notes.push('Revés: skills trocadas entre as cartas'); }
-    for (const k of 'PB') { const o = other(k);
-      if (sp[k] === 'slow') V[o][1] = Math.max(0, V[o][1] - 3);
-      if (sp[k] === 'speed') V[o][2] = Math.max(0, V[o][2] - 3);
-      if (sp[k] === 'mine' && V[o][3] === 0) { const mx = Math.max(...V[o]); const i = V[o][sk] === mx ? sk : V[o].indexOf(mx); V[o][i] = Math.max(0, V[o][i] - 2); R.notes.push(`Campo Minado: ${nm(o)} perde 2 em ${SK[i]}`); } }
+    for (const k of 'PB') { const o = other(k), cut = (i) => (V[o][i] = Math.max(0, V[o][i] - 3));
+      if (sp[k] === 'slow') cut(1); if (sp[k] === 'speed') cut(2); if (sp[k] === 'nojump') cut(3); if (sp[k] === 'thaw') cut(4); }
+    for (const k of 'PB') { const o = other(k); // Shock Arrow (duradouro): penaliza AIR = 0 do rival em toda rodada
+      if (S[k].mine > 0 && V[o][3] === 0) { const mx = Math.max(...V[o]); const i = V[o][sk] === mx ? sk : V[o].indexOf(mx); V[o][i] = Math.max(0, V[o][i] - 2); R.notes.push(`Shock Arrow (${nm(k)}): ${nm(o)} perde 2 em ${SK[i]}`); } }
     for (const k of 'PB') {
-      if (sp[k] === 'mine' && SHOCK.includes(S[k].cur.id)) { V[k] = V[k].map(x => x + 1); R.notes.push(`${nm(k)}: Shock Arrows +1 em tudo`); }
+      if (S[k].mine > 0 && SHOCK.includes(S[k].cur.id)) { V[k] = V[k].map(x => x + 1); R.notes.push(`Shock Arrow (${nm(k)}): música ⚡ +1 em tudo`); }
+      if (sp[k] === 'worm') { V[k][5] += 3; R.notes.push(`${nm(k)}: Earthworm +3 em TRICKS`); }
       if (sp[k] === 'surv' && V[k][sk] === 0) { V[k][sk] += 2; R.notes.push(`${nm(k)}: Sobrevida +2`); }
       if (sp[k] === 'duo' && E[k]) { V[k][sk] += E[k][sk]; R.notes.push(`${nm(k)}: Duo soma +${E[k][sk]}`); } }
     R.t = { P: V.P[sk], B: V.B[sk] };
@@ -55,6 +57,7 @@ const Eng = {
     } else { for (const k of 'PB') { S[k].grave.push(S[k].cur); S[k].cur = null; } R.notes.push('Empate técnico: as duas cartas vão ao cemitério'); }
     for (const k of 'PB') { const x = S[k].extra; S[k].extra = null; // 2ª carta do Duo: vira a ativa se a principal caiu; senão volta ao topo do deck
       if (x) { if (!S[k].cur) S[k].cur = x; else S[k].deck.unshift(x); } }
+    for (const k of 'PB') if (S[k].mine > 0) S[k].mine--;
     const dead = k => !S[k].cur && !S[k].deck.length;
     if (dead('P') || dead('B')) S.over = dead('P') && dead('B') ? 'D' : dead('P') ? 'B' : 'P';
     return R;

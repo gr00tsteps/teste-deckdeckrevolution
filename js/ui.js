@@ -18,7 +18,7 @@ function zoomable(el, getId) {
 const POS = [[11, 60.5], [11, 67], [87, 61], [87, 67.2], [11, 73.5], [87, 73.8]];
 function overlay(cardEl, shown, id, sk) {
   cardEl.querySelectorAll('.bd').forEach(b => b.remove());
-  const printed = SONGS[id - 1].s;
+  const printed = SONG_BY_ID[id].s;
   shown.forEach((v, i) => { const d = v - printed[i]; if (!d && i !== sk) return;
     const b = document.createElement('div'); b.className = 'bd ' + (d < 0 ? 'dn' : d > 0 ? 'up' : 'pk');
     b.style.left = POS[i][0] + '%'; b.style.top = POS[i][1] + '%';
@@ -62,6 +62,7 @@ const msg = t => ($('#msg').textContent = t);
 function renderPiles() {
   setPile($('#oD'), S.B.deck.length); setPile($('#oG'), S.B.grave.length);
   setPile($('#mD'), S.P.deck.length); setPile($('#mG'), S.P.grave.length);
+  for (const [k, e] of [['P', '#mF'], ['B', '#oF']]) $(e).textContent = S[k].mine > 0 ? '⚡ SHOCK ARROW ATIVO' : '';
   const o = $('#oSp'); o.innerHTML = '';
   S.B.specials.forEach(() => { const c = mkCard(0, false); c.classList.add('sm'); o.append(c); });
   if (!S.B.specials.length) o.innerHTML = '<i>sem especiais</i>';
@@ -81,12 +82,14 @@ function renderMySp(enabled) {
   });
   if (!S.P.specials.length) el.innerHTML = '<i>sem especiais</i>';
 }
+// Valores atuais da carta ativa, já com o bônus duradouro do Shock Arrow (+1 em tudo nas músicas ⚡ enquanto ativo)
+const curVals = k => { const c = S[k].cur, b = S[k].mine > 0 && SHOCK.includes(c.id) ? 1 : 0; return c.v.map(x => x + b); };
 function renderSkills(sel, locked, onPick) {
-  const box = $('#skills'), cur = S.P.cur, base = song(cur).s; box.innerHTML = '';
+  const box = $('#skills'), cur = S.P.cur, base = song(cur).s, vals = curVals('P'); box.innerHTML = '';
   SK.forEach((n, i) => {
-    const b = document.createElement('button'), d = base[i] - cur.v[i];
+    const b = document.createElement('button'), d = base[i] - vals[i];
     b.className = `sk s${i}` + (sel === i ? ' sel' : '');
-    b.innerHTML = `<small>${n}</small><b>${cur.v[i]}</b>${d ? `<i>−${d}</i>` : ''}`;
+    b.innerHTML = `<small>${n}</small><b>${vals[i]}</b>${d ? `<i class="${d < 0 ? 'bf' : ''}">${d < 0 ? '+' + -d : '−' + d}</i>` : ''}`;
     b.disabled = locked; box.append(b);
     if (!locked) b.onclick = () => onPick(i);
   });
@@ -121,7 +124,7 @@ async function round() {
   if (!kp || !kb) Snd.play('deal');
   await sleep(kp && kb ? 200 : 350);
   if (!kp) { mc.classList.add('up'); Snd.play('flip'); await sleep(650); }
-  overlay(mc, S.P.cur.v, myId); if (kb) overlay(oc, S.B.cur.v, S.B.cur.id);
+  overlay(mc, curVals('P'), myId); if (kb) overlay(oc, curVals('B'), S.B.cur.id);
 
   let sk, ps = null;
   for (;;) {
