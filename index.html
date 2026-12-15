@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DECK DECK REVOLUTION — Protótipo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><b>DECK DECK REVOLUTION</b><em>protótipo</em><span class="sp"></span>
+  <button id="bM" title="Música">♪</button><button id="bS" title="Efeitos">🔊</button></header>
+<main>
+  <section id="menu" class="scr">
+    <h1>DECK<br>DECK<br>REVOLUTION</h1>
+    <button class="big" id="go">▶ COMEÇAR</button>
+    <div class="rules">
+      <p><b>Como jogar:</b> monte um deck de <b>12 músicas</b> e <b>5 especiais</b> e enfrente o Bot.</p>
+      <p>Cada rodada, quem ataca escolhe uma skill (STREAM, VOLTAGE, CHAOS, AIR, FREEZE ou TRICKS). O maior valor vence: a carta perdedora vai ao <b>cemitério</b>; a vencedora perde, nessa skill, o valor da carta adversária e <b>continua ativa</b> até ser derrotada (só quem perdeu compra uma nova carta do deck).</p>
+      <p>Antes de revelar as cartas você pode usar <b>1 especial</b> (o Bot também). Vence quem mandar as 12 músicas do rival ao cemitério. Empate na skill: desempate por <b>Level</b>, depois <b>Max Combo</b>, depois <b>BPM</b> (sempre o maior). Se tudo empatar (<b>empate técnico</b>), as duas cartas vão ao cemitério. Valores alterados por dano ou especiais aparecem em marcadores sobre a carta (vermelho = reduzido, verde = bônus).</p>
+    </div>
+  </section>
+
+  <section id="build" class="scr" hidden>
+    <div class="bar"><h2>MONTE SEU DECK</h2>
+      <span id="cS" class="cnt"></span><span id="cE" class="cnt"></span><span class="sp"></span>
+      <button id="rnd">🎲 Aleatório</button><button id="clr">Limpar</button><button id="play" class="big" disabled>JOGAR vs BOT ▶</button></div>
+    <h3>Músicas (12)</h3><div id="gS" class="grid"></div>
+    <h3>Especiais (5)</h3><div id="gE" class="grid"></div>
+  </section>
+
+  <section id="battle" class="scr" hidden>
+    <div class="row"><div class="lbl">BOT</div><div id="oD" class="pile"></div><div id="oG" class="pile"></div><div class="lbl s">Deck / Cemitério</div><div id="oSp" class="sprow"></div></div>
+    <div id="arena">
+      <div id="oC" class="slot"></div>
+      <div id="mid"><div id="rd"></div><div id="pl"></div><div id="calc"></div></div>
+      <div id="mC" class="slot"></div>
+    </div>
+    <div id="msg"></div>
+    <div id="skills"></div>
+    <div class="row"><div class="lbl">VOCÊ</div><div id="mD" class="pile"></div><div id="mG" class="pile"></div><div class="lbl s">Deck / Cemitério</div><div id="mSp" class="sprow"></div><button id="undo" hidden>◀ VOLTAR</button><button id="ok" class="big" hidden></button></div>
+  </section>
+</main>
+<div id="end" hidden></div>
+<img id="zoom" alt="" hidden>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
