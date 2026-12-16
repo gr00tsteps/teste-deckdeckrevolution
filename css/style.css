@@ -31,12 +31,16 @@ body.menu #top .mini{visibility:hidden}
 body.menu #top{background:none;border:0;box-shadow:none}
 /* ---------- painéis e botões ---------- */
 .panel{background:#1a1a1a var(--stripe);border:3px solid #000;border-radius:16px;box-shadow:0 5px 0 #0007,inset 0 0 0 2px #ffffff10}
+html{-webkit-text-size-adjust:100%}
+button,.card,.sk{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.card{-webkit-user-select:none;user-select:none}
+.ic{font-style:normal}
 button{font:400 13px/1 var(--head);font-style:italic;text-transform:uppercase;letter-spacing:.4px;color:#fff;background:#242424 var(--stripe);border:2px solid #000;border-bottom-width:4px;border-radius:10px;padding:10px 16px;cursor:pointer;transition:transform .12s,background .12s,color .12s}
-button:hover:not(:disabled){background:var(--mint);color:var(--ink);transform:translateY(-2px)}
+@media(hover:hover){button:hover:not(:disabled){background:var(--mint);color:var(--ink);transform:translateY(-2px)}}
 button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.4;cursor:default}
 button.big{background:var(--mint);color:var(--ink);border-color:#00805e;font-size:15px;padding:12px 24px;box-shadow:0 0 18px #00ffba88}
-button.big:hover:not(:disabled){background:#fff}
+@media(hover:hover){button.big:hover:not(:disabled){background:#fff}}
 button.big:disabled{background:#555;color:#ccc;box-shadow:none}
 main{padding:12px 16px 40px;max-width:1500px;margin:auto}
 .scr[hidden]{display:none}
@@ -45,7 +49,7 @@ h2{font:400 26px var(--head);font-style:italic;margin:0;color:#fff;text-shadow:3
 body.menu main{padding:0;max-width:none}
 body.menu #top{position:fixed;left:0;right:0;top:0}
 /* tela inicial: logo + START/botões centralizados na tela (horizontal e vertical) */
-#menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;min-height:100vh;padding:70px 16px;text-align:center}
+#menu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;min-height:100vh;min-height:100dvh;padding:70px 16px;text-align:center}
 .mzone{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 .logo{width:min(760px,86vw);filter:drop-shadow(0 8px 0 #0a5b46) drop-shadow(0 0 20px #0006);animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px)}}
@@ -55,7 +59,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 #mainmenu{display:flex;flex-direction:column;align-items:center;gap:14px}
 .mbtn{width:min(360px,80vw);aspect-ratio:238/68;padding:0 70px 0 0;border:0;border-radius:0;background:url(../assets/ui/btn/title_btn.png) 0 0/100% 200%;font:400 26px var(--head);font-style:italic;color:#fff;text-shadow:2px 2px 0 #000;text-align:center;animation:slide .35s backwards}
 .mbtn:nth-child(2){animation-delay:.1s}
-.mbtn:hover:not(:disabled){background:url(../assets/ui/btn/title_btn.png) 0 100%/100% 200%;color:var(--ink);text-shadow:none;transform:translateX(10px) scale(1.03)}
+@media(hover:hover){.mbtn:hover:not(:disabled){background:url(../assets/ui/btn/title_btn.png) 0 100%/100% 200%;color:var(--ink);text-shadow:none;transform:translateX(10px) scale(1.03)}}
 @keyframes slide{from{transform:translateX(-60px);opacity:0}}
 .credit{position:fixed;bottom:8px;left:0;right:0;font-size:12px;color:#fff;text-shadow:0 1px 3px #000;margin:0}
 /* ---------- deck builder ---------- */
@@ -73,7 +77,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 .in{position:absolute;inset:0;transition:transform .6s;transform-style:preserve-3d}
 .in img{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;border-radius:6%}
 .fr{transform:rotateY(180deg)}.up .in{transform:rotateY(180deg)}
-.grid .card{transition:.15s}.grid .card:not(.sel){opacity:.55}.grid .card:hover{transform:translateY(-4px) scale(1.03);opacity:1;z-index:2}
+.grid .card{transition:.15s}.grid .card:not(.sel){opacity:.55}@media(hover:hover){.grid .card:hover{transform:translateY(-4px) scale(1.03);opacity:1;z-index:2}}
 .card.sel{filter:drop-shadow(0 0 10px var(--mint));opacity:1}
 .grid .card.sel::after{content:"✔";position:absolute;top:4px;right:6px;background:var(--mint);color:#000;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px}
 #zoom{position:fixed;left:14px;top:76px;width:min(310px,calc((100vh - 110px)*.707));z-index:5;pointer-events:none;border-radius:14px;border:4px solid #000;box-shadow:0 6px 0 #0007,0 0 30px #0008}
@@ -95,7 +99,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 .pile b{position:absolute;right:-8px;bottom:-6px;background:var(--mint);color:var(--ink);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font:400 12px var(--head)}
 .sprow i{font-size:11px;color:#888;font-style:normal}.pile i{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #666;border-radius:6px;font-size:9px;color:#888;font-style:normal}
 .sprow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:10px}
-.card.sm{width:48px}.sprow .card{transition:.15s}.sprow .card:not(.off):hover{transform:translateY(-6px) scale(1.12)}
+.card.sm{width:48px}.sprow .card{transition:.15s}@media(hover:hover){.sprow .card:not(.off):hover{transform:translateY(-6px) scale(1.12)}}
 .sprow .card.sel{transform:translateY(-10px) scale(1.18)}.sprow .card.off{cursor:default}
 .fld:not(:empty){background:var(--y);color:#000;border-radius:20px;padding:4px 12px;font:400 11px var(--head);font-style:italic;animation:pop .4s}
 #arena{display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,40px);margin:8px 0 28px;padding:10px}
@@ -161,3 +165,118 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 .jr{display:flex;justify-content:space-between;align-items:center;height:28px;animation:slide .35s backwards}
 .jr img{height:22px;width:auto}.jr b{font:400 16px var(--head);font-style:italic}
 .ex{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 16px;background:var(--mint);color:var(--ink);border-radius:10px;font:400 20px var(--head);font-style:italic;animation:pop .5s backwards}
+
+/* ================= MOBILE / TOQUE ================= */
+.lupa{display:none;position:absolute;right:3px;bottom:3px;width:30px;height:30px;padding:0;border-radius:50%;font-size:14px;z-index:4;place-items:center;border-width:2px}
+#pv{position:fixed;inset:0;z-index:70;background:#000d;display:grid;place-items:center;align-content:center;gap:8px}
+#pv img{max-height:86vh;max-width:92vw;border-radius:14px;border:4px solid #000;box-shadow:0 0 40px #000}
+#pv small{color:#ccc}
+@media(hover:none){
+  .lupa{display:grid}
+  #zoom{display:none}
+  body.build main,body.battle main{margin-left:auto;margin-right:auto;max-width:1500px}
+  .grid .card:not(.sel){opacity:.7}
+}
+/* ---- celular em pé (e janelas estreitas) ---- */
+@media(max-width:700px){
+  :root{--cw:40vw}
+  main{padding:8px 8px 24px}
+  #top{padding:4px 8px;gap:6px}.mini{height:28px}
+  #top span{display:none}#top button{padding:9px 12px;font-size:16px;min-width:44px;min-height:40px}
+  /* menu */
+  .logo{width:94vw}
+  #prompt{font-size:22px}
+  .mbtn{width:80vw;font-size:22px}
+  .credit{font-size:10px;padding:0 8px}
+  /* deck builder */
+  .bpanel{padding:10px 10px 0}
+  h2{font-size:20px}
+  .bhead{gap:8px}.tabs{width:100%;margin-left:0}.tab{flex:1;padding:12px 6px}
+  .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .bfoot{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+  .bfoot .sp{display:none}.bfoot button{padding:12px 9px;font-size:11px}.bfoot .big{grid-column:1/-1;font-size:14px;padding:14px 10px}
+  /* batalha */
+  .hud{gap:6px 10px;padding:6px 10px;min-height:0}
+  .who{font-size:16px;min-width:0}
+  .gauge{width:46vw;margin-right:40px}.gauge b{font-size:12px;right:-42px}
+  .pile{width:32px}.pile b{width:20px;height:20px;font-size:10px;right:-6px}.pw small{font-size:8px}
+  .sprow{margin-left:0;gap:6px}.card.sm{width:38px}#mSp .card.sm{width:46px}
+  .fld:not(:empty){font-size:9px;padding:3px 8px}
+  #arena{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 14px;padding:8px 6px}
+  #oC{order:1}#mC{order:2}#mid{order:3;grid-column:1/-1;flex:none;min-width:0}
+  .slot{width:var(--cw);justify-self:center}.slot .card{cursor:pointer}
+  #rd{font-size:15px}#pl{margin:4px 0 18px}#pl .card{width:46px}
+  .vs{font-size:26px}.vs span{font-size:11px}.res{font-size:16px;margin-top:2px}#calc ul{font-size:11px;margin:2px 0}
+  #msg{margin:0 0 8px;min-height:34px;font-size:13px;padding:6px}
+  #skills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:0;margin-bottom:8px}
+  .sk{min-width:0;padding:8px 4px}.sk b{font-size:24px}
+  body.battle main{padding-bottom:92px}
+  .acts{position:fixed;left:0;right:0;bottom:0;margin:0;z-index:25;justify-content:center;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:#1a1a1a var(--stripe);border-top:4px solid var(--mint);box-shadow:0 -4px 0 #0005}
+  .acts button{flex:1;max-width:280px;padding:15px 10px;font-size:14px}
+  .acts:not(:has(> button:not([hidden]))){display:none}
+  /* resultados */
+  .rbox{padding:12px}#banner{width:92%}
+  .rmain{gap:8px}.rgrade>img{width:58vw}.rstats{min-width:0;width:100%}
+  .row{font-size:13px;padding:6px 10px;gap:8px}.jr{height:26px}.ex{font-size:18px}
+  .racts button{flex:1}
+  .mbox{padding:16px 16px}
+  #ready img{width:86vw}
+}
+/* ---- celular deitado (paisagem baixa) ---- */
+@media(max-height:520px) and (orientation:landscape){
+  :root{--cw:min(15vw,26vh)}
+  #top{padding:3px 10px}.mini{height:26px}#top button{padding:6px 10px;font-size:12px}
+  main{padding:6px 10px 16px}
+  #menu{padding:44px 16px 10px;gap:2vh}
+  .logo{width:min(440px,60vw)}.mzone{min-height:0}
+  #prompt{font-size:20px}
+  #mainmenu{flex-direction:row;gap:12px}.mbtn{width:min(250px,40vw);font-size:19px}
+  .bpanel{padding:8px 12px 0}h2{font-size:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .hud{min-height:44px;padding:3px 10px;gap:10px}.who{font-size:15px;min-width:50px}
+  .gauge{width:170px;margin-right:42px}.pile{width:28px}.pw small{display:none}.card.sm{width:32px}#mSp .card.sm{width:36px}
+  #arena{margin:4px 0 12px;padding:6px;gap:clamp(8px,3vw,30px)}
+  #mid{flex:0 1 220px}#rd{font-size:14px}.vs{font-size:22px}#pl{margin:2px 0 16px}#pl .card{width:40px}#calc ul{font-size:10px;margin:2px 0}.res{font-size:14px}
+  #msg{min-height:26px;padding:3px;font-size:12px;margin:-8px 0 4px}
+  #skills{min-height:0;margin-bottom:4px}.sk{min-width:78px;padding:3px 8px}.sk b{font-size:19px}.sk small{font-size:9px}
+  .acts button{padding:9px 14px;font-size:12px}
+  .rbox{padding:10px}#banner{width:min(380px,60%)}.rgrade>img{width:190px}.rstats{min-width:300px}
+  .row{padding:4px 10px;margin:3px 0;font-size:12px}.jr{height:22px}.jr img{height:17px}.ex{padding:4px 14px;font-size:16px;margin-top:6px}
+  #judge img{width:min(170px,26vw)}#judge img.hold{width:90px}
+}
+/* ---- ajuste fino do celular em pé: tudo da batalha cabe numa tela (~750px) ---- */
+@media(max-width:700px){
+  :root{--cw:36vw}
+  .hud{padding:6px 10px;gap:6px 8px;min-height:0}
+  .who{flex:0 0 auto;min-width:58px;font-size:15px}
+  .gauge{width:calc(100% - 118px);margin-right:44px}
+  .pw small{display:none}.pile{width:28px}
+  #oSp .card.sm{width:24px}#mSp .card.sm{width:44px}.sprow{gap:5px;flex:1}
+  #arena{margin:4px 0 8px;padding:6px}
+  #mid{display:flex;flex-direction:column;align-items:center}
+  #calc ul{display:none}#pl{margin:0 0 14px}#pl .card{width:34px}#pl small{font-size:8px;bottom:-12px}
+  #rd{font-size:13px}.vs{font-size:22px}.res{font-size:14px}
+  #msg{margin:0 0 6px;min-height:32px;font-size:12px;padding:5px}
+  #skills{gap:5px;margin-bottom:6px}.sk{padding:5px 2px}.sk b{font-size:21px}.sk small{font-size:10px}
+  body.battle main{padding-bottom:84px}
+  .acts button{padding:13px 10px}
+}
+/* ---- celular deitado: batalha em duas colunas (cartas à esquerda; status, skills e especiais à direita) ---- */
+@media(max-height:520px) and (orientation:landscape){
+  body.battle main{padding:6px 10px 64px}
+  #battle:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,38vw);grid-template-areas:"ar oh" "ar sk" "ms mh";gap:6px 10px;align-items:start}
+  #arena{grid-area:ar;margin:0;align-self:stretch;--cw:min(17vw,36vh)}
+  #oHud{grid-area:oh}#skills{grid-area:sk;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;min-height:0;margin:0}
+  #msg{grid-area:ms;margin:0;min-height:30px;font-size:12px}#mHud{grid-area:mh}
+  #mid{flex:0 1 150px;min-width:90px}#calc ul{display:none}#pl .card{width:34px}#pl{margin:2px 0 14px}.vs{font-size:20px}
+  .hud{padding:5px 8px;gap:5px 8px;min-height:0}.who{flex:0 0 auto;min-width:48px;font-size:14px}
+  .gauge{width:calc(100% - 108px);margin-right:40px}.gauge b{font-size:11px;right:-40px}
+  .pile{width:26px}.pw small{display:none}.pile b{width:18px;height:18px;font-size:9px}
+  #oSp .card.sm{width:22px}#mSp .card.sm{width:38px}.sprow{margin-left:0;gap:5px}
+  .sk{min-width:0;padding:4px 2px}.sk b{font-size:18px}.sk small{font-size:9px}
+  .acts{position:fixed;left:10px;bottom:8px;margin:0;z-index:25;width:calc(100vw - max(290px,38vw) - 40px);display:flex;justify-content:center;gap:10px}
+  .acts button{flex:1;max-width:240px;padding:12px 10px;font-size:13px}
+  .acts:not(:has(> button:not([hidden]))){display:none}
+}
+@media(max-width:700px) and (orientation:portrait){#mSp .card.sm{width:clamp(34px,11.2vw,46px)}.sprow{flex-wrap:nowrap}}
+#mHud{scroll-margin-bottom:96px}
+.dieUp,.dieDn{pointer-events:none}
