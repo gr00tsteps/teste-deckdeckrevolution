@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DECK DECK REVOLUTION — Protótipo</title>
 <link rel="icon" href="assets/cards/verso.webp">
 <link rel="stylesheet" href="css/style.css">
@@ -20,10 +20,10 @@
 <header id="top">
   <img class="mini" src="assets/ui/logo.png" alt="Deck Deck Revolution">
   <span class="sp"></span>
-  <button id="bH" data-snd="back" hidden>⌂ Menu</button>
-  <button id="bR" hidden>↻ Reiniciar</button>
-  <button id="bM" title="Música">♪ Música</button>
-  <button id="bS" title="Efeitos sonoros">◖)) Efeitos</button>
+  <button id="bH" data-snd="back" hidden aria-label="Menu"><em class="ic">⌂</em><span> Menu</span></button>
+  <button id="bR" hidden aria-label="Reiniciar"><em class="ic">↻</em><span> Reiniciar</span></button>
+  <button id="bM" title="Música" aria-label="Música"><em class="ic">♪</em><span> Música</span></button>
+  <button id="bS" title="Efeitos sonoros" aria-label="Efeitos"><em class="ic">◖))</em><span> Efeitos</span></button>
 </header>
 
 <main>
@@ -102,6 +102,7 @@
 <div id="judge"></div>
 <div id="ready" hidden><img src="assets/ui/banner/ready.png" alt="READY"></div>
 <div id="modal" hidden><div class="mbox panel"><div id="mbody"></div><div id="mbtns"></div></div></div>
+<div id="pv" hidden><img alt=""><small>toque para fechar</small></div>
 <img id="zoom" alt="" hidden>
 
 <script src="js/data.js"></script>

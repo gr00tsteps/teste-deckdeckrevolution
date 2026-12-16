@@ -46,3 +46,10 @@ Do ponto de vista do jogador, a cada rodada (`engine.js`, final de `resolve`):
 - **Marvelous** vitória com margem ≥ 5 · **Perfect** margem 2–4 · **Great** margem 1 · **Good** vitória por desempate (Level/Max Combo/BPM) · **Miss** derrota ou empate técnico.
 - **O.K. / N.G.** só em rodadas de **FREEZE** (a skill "hold"), somados ao julgamento acima: O.K. se você vence, N.G. se perde.
 - **EX Score** = 4×Marvelous + 3×Perfect + 2×Great + 1×Good + 0×Miss + 4×O.K. + 0×N.G. (tabela `EXPTS` em `data.js`).
+
+## Layout mobile
+O jogo é responsivo (mesmos arquivos, sem versão separada):
+- **Celular em pé (≤ 700 px):** menu e builder em 3 colunas com lupa 🔍 em cada carta (toque na lupa ou na carta ativa abre o preview em tela cheia); batalha em coluna única com as duas cartas lado a lado, skills em grade 3×2, mão de especiais sempre visível e **barra de ação fixa no rodapé** (Confirmar / Voltar) ao alcance do polegar; a página rola sozinha até os especiais quando chega a hora de usá-los.
+- **Celular deitado (altura ≤ 520 px):** batalha em duas colunas (cartas à esquerda; barras ENERGY, skills e especiais à direita); botões do menu lado a lado.
+- **Toque:** sem efeitos de hover/som de hover, "TOQUE PARA COMEÇAR", alvos de toque ≥ 44 px, `100dvh` e áreas seguras (notch) respeitadas.
+- Testado em 390×844, 844×390, 360×640 e 768×1024 (sem rolagem horizontal).
