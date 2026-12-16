@@ -132,6 +132,8 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 #judge.go{animation:jg 1.3s forwards}
 @keyframes jg{0%{transform:translate(-50%,-50%) scale(2.4);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-70%) scale(1);opacity:0}}
 #judge:not(.go){display:none}
+#judge.go{display:flex;flex-direction:column;align-items:center;gap:6px}
+#judge img.hold{width:min(120px,18vw)}
 #ready{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#00c897cc;pointer-events:none}
 #ready img{width:min(700px,80vw);animation:rd 1.4s forwards}
 @keyframes rd{from{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}}
@@ -150,7 +152,12 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 #stars{position:relative;width:192px;height:68px;margin:0 auto}
 #stars img{position:absolute;left:0;top:0;width:192px}
 #starsOn{clip-path:inset(0 calc(100% - var(--st,0%)) 0 0);animation:pop .5s 1.6s backwards}
-.rstats{min-width:290px}
+.rstats{min-width:320px}
 .row{display:flex;justify-content:space-between;gap:20px;padding:8px 14px;margin:6px 0;background:#0007;border-left:6px solid var(--mint);border-radius:6px;font:400 15px var(--head);font-style:italic;animation:slide .4s backwards}
 .row b{color:var(--mint)}
 .racts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+
+.jlist{margin:10px 0 0;padding:6px 14px;background:#0007;border-left:6px solid var(--y);border-radius:6px}
+.jr{display:flex;justify-content:space-between;align-items:center;height:28px;animation:slide .35s backwards}
+.jr img{height:22px;width:auto}.jr b{font:400 16px var(--head);font-style:italic}
+.ex{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:8px 16px;background:var(--mint);color:var(--ink);border-radius:10px;font:400 20px var(--head);font-style:italic;animation:pop .5s backwards}

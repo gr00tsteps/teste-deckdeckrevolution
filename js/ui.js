@@ -81,6 +81,8 @@ $('#how').onclick = () => modal(`<h2>Como jogar</h2><ul>
   <li>A vencedora perde, nessa skill, o valor da carta adversária e <b>continua ativa</b> até ser derrotada. Só quem perdeu compra uma nova carta.</li>
   <li>Antes da revelação, cada lado pode usar <b>1 especial</b>.</li>
   <li>Empate na skill: desempate por <b>Level</b>, depois <b>Max Combo</b>, depois <b>BPM</b>. Empate técnico: as duas cartas vão ao cemitério.</li>
+  <li>Especiais Boost, Brakes, Jump Off, Freeze Off e Waves têm efeito <b>permanente</b> na carta.</li>
+  <li>Cada rodada gera um <b>julgamento</b> (Marvelous, Perfect, Great, Good, Miss; em rodadas de FREEZE também O.K./N.G.) que soma o <b>EX Score</b> da partida.</li>
   <li>Vence quem mandar as 12 músicas do rival ao cemitério.</li></ul>`, [['Entendi', true, 'big']]);
 
 /* ---------- deck builder ---------- */
@@ -173,9 +175,9 @@ function pickSpecial(canBack, sk) {
   });
 }
 function judge(R) {
-  const d = Math.abs(R.t.P - R.t.B);
-  const n = !R.w ? 'ng' : R.w === 'B' ? 'miss' : R.tb ? 'good' : d >= 5 ? 'marvelous' : d >= 2 ? 'perfect' : 'great';
-  const j = $('#judge'); j.classList.remove('go'); j.innerHTML = `<img src="assets/ui/judge/${n}.png" alt="">`; void j.offsetWidth; j.classList.add('go');
+  const { step, hold } = R.judge, el = $('#judge'); el.classList.remove('go');
+  el.innerHTML = `<img src="assets/ui/judge/${step}.png" alt="">` + (hold ? `<img class="hold" src="assets/ui/judge/${hold}.png" alt="">` : '');
+  void el.offsetWidth; el.classList.add('go');
 }
 
 async function round() {
@@ -244,15 +246,22 @@ function gradeTier(r) {
   if (r === 'D') return 13;
   const f = killed / DECK; return f >= .75 ? 15 : f >= .4 ? 16 : 17;
 }
+function countUp(el, to, ms) {
+  const t0 = performance.now(), f = t => { const p = Math.min(1, (t - t0) / ms); el.textContent = Math.round(to * p); if (p < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+}
 async function results(r) {
   const tier = gradeTier(r), stars = tier <= 8 ? 3 : tier <= 11 ? 2 : tier <= 14 ? 1 : 0;
   $('#banner').src = `assets/ui/banner/stage_${r === 'B' ? 'failed' : 'cleared'}.png`; $('#banner').style.opacity = r === 'D' ? .75 : 1;
   $('#gradeImg').src = `assets/ui/grades/${String(tier).padStart(2, '0')}.png`; $('#starsOn').style.setProperty('--st', stars / 3 * 100 + '%');
   const rows = [['Rodadas', S.round], ['Suas cartas restantes', `${alive('P')}/${DECK}`], ['Cartas do Bot derrotadas', `${S.B.grave.length}/${DECK}`], ['Especiais usados', `${S.P.used.length}/5`]];
-  $('#stats').innerHTML = rows.map(([a, b], i) => `<div class="row" style="animation-delay:${1.2 + i * .25}s"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('#stats').innerHTML = rows.map(([a, b], i) => `<div class="row" style="animation-delay:${1.2 + i * .25}s"><span>${a}</span><b>${b}</b></div>`).join('') +
+    `<div class="jlist">${['marvelous', 'perfect', 'great', 'good', 'miss', 'ok', 'ng'].map((k, i) => `<div class="jr" style="animation-delay:${2.2 + i * .15}s"><img src="assets/ui/judge/${k}.png" alt="${k}"><b>${S.j[k]}</b></div>`).join('')}</div>` +
+    `<div class="ex" style="animation-delay:3.4s"><span>EX SCORE</span><b id="exv">0</b></div>`;
   show('end'); Snd.stop(); Snd.play(r === 'P' ? 'cleared' : r === 'B' ? 'gameover' : 'draw');
   if (r === 'P' && alive('P') === DECK) Snd.play('fullcombo');
-  await sleep(900); Snd.play('resultin'); await sleep(600); Snd.play('score'); await sleep(2200); Snd.bgm('results');
+  await sleep(900); Snd.play('resultin'); await sleep(600); Snd.play('score'); await sleep(1900);
+  Snd.play('score'); countUp($('#exv'), Eng.exScore(S), 1200); await sleep(1800); Snd.bgm('results');
 }
 $('#again').onclick = () => startBattle();
 $('#chg').onclick = () => { abortGame(); Snd.bgm('build'); show('build'); };

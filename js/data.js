@@ -52,13 +52,17 @@ const SPECIALS = {
   duo:   { id: 22, n: 'Fantastic Duo', d: 'Compra a próxima carta do deck e soma a skill da rodada. Os pontos dessa skill na 2ª carta são zerados; ela não vai ao cemitério.' },
   surv:  { id: 23, n: 'Sobrevida', d: '+2 pontos para qualquer skill com valor igual a zero.' },
   roul:  { id: 24, n: 'Segunda Chance', d: 'O adversário embaralha o seu baralho e você compra uma nova carta para esta rodada.' },
-  slow:  { id: 25, n: 'Slow Down', d: 'Diminui em até 3 pontos a skill VOLTAGE da carta do oponente.' },
+  slow:  { id: 25, n: 'Slow Down', d: 'Diminui em até 3 pontos, de forma PERMANENTE, a skill VOLTAGE da carta ativa do oponente.' },
   nerf:  { id: 26, n: 'Nerfando', d: 'Corta pela metade CHAOS, STREAM e VOLTAGE de TODAS as cartas, exceto níveis Beginner e Basic.' },
-  thaw:  { id: 200, n: 'Descongelar', d: 'Diminui em até 3 pontos a skill FREEZE da carta do oponente.' },
-  nojump: { id: 201, n: 'Sem Pular', d: 'Diminui em até 3 pontos a skill AIR da carta do oponente.' },
-  worm:  { id: 203, n: 'Earthworm', d: 'Sua carta ativa ganha +3 pontos na skill TRICKS (nesta rodada).' },
-  speed: { id: 27, n: 'Speed Up', d: 'Diminui em até 3 pontos a skill CHAOS da carta do oponente.' },
+  thaw:  { id: 200, n: 'Descongelar', d: 'Diminui em até 3 pontos, de forma PERMANENTE, a skill FREEZE da carta ativa do oponente.' },
+  nojump: { id: 201, n: 'Sem Pular', d: 'Diminui em até 3 pontos, de forma PERMANENTE, a skill AIR da carta ativa do oponente.' },
+  worm:  { id: 203, n: 'Earthworm', d: 'Sua carta ativa ganha +3 pontos, de forma PERMANENTE, na skill TRICKS.' },
+  speed: { id: 27, n: 'Speed Up', d: 'Diminui em até 3 pontos, de forma PERMANENTE, a skill CHAOS da carta ativa do oponente.' },
 };
+// Especiais de efeito permanente na carta: chave -> [índice da skill, variação]. Redutores atingem a carta ativa do oponente; Earthworm, a sua.
+const PERM = { slow: [1, -3], speed: [2, -3], nojump: [3, -3], thaw: [4, -3], worm: [5, 3] };
+// EX Score: pontos por julgamento (OK = acerto do hold na skill FREEZE; NG = hold perdido)
+const EXPTS = { marvelous: 4, perfect: 3, great: 2, good: 1, miss: 0, ok: 4, ng: 0 };
 const SPEC_KEYS = Object.keys(SPECIALS);
 const img = id => 'assets/cards/' + (id >= 1000 ? 'n' + (id - 1000) : String(id).padStart(2, '0')) + '.webp';
 const VERSO = 'assets/cards/verso.webp';

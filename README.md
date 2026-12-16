@@ -30,7 +30,8 @@ Header: ⌂ Menu, ↻ Reiniciar (com confirmação), ♪ Música, ◖)) Efeitos.
 - **Ordem dos efeitos:** Nerfando → Revés → penalidades (Slow Down, Speed Up, Sem Pular, Descongelar, Shock Arrow) → bônus (Shock +1, Earthworm, Sobrevida, Duo). Valores não ficam abaixo de 0.
 - **Nerfando:** arredonda para baixo e afeta as duas cartas (exceto Beginner/Basic).
 - **Shock Arrow (duradouro):** vale pelo resto da partida (`MINE_DURATION` em `data.js`): suas músicas ⚡ ganham +1 em tudo e a música do rival com AIR = 0 perde 2 na maior skill, a cada rodada.
-- **Revés:** se os dois jogarem, o efeito se anula. **Earthworm:** +3 TRICKS só na rodada em que é usado.
+- **Revés:** se os dois jogarem, o efeito se anula.
+- **Efeitos permanentes:** Boost (−3 CHAOS), Brakes (−3 VOLTAGE), Jump Off (−3 AIR), Freeze Off (−3 FREEZE) e Waves (+3 TRICKS) ficam gravados na carta ativa (o redutor, na do oponente; Waves, na sua) até ela cair, nunca abaixo de 0. Os marcadores vermelho/verde continuam aparecendo nas rodadas seguintes. Tabela em `PERM` (`data.js`).
 - **Fantastic Duo:** soma a skill da 2ª carta e zera essa skill nela; se a principal cair, a 2ª vira a carta ativa; senão volta ao topo do deck.
 - **Segunda Chance:** sua carta atual volta ao deck, que é embaralhado, e você compra outra.
 
@@ -39,3 +40,9 @@ Header: ⌂ Menu, ↻ Reiniciar (com confirmação), ♪ Música, ◖)) Efeitos.
 - Pelo README do tema: **não usar em locais/arcades públicos, não usar com fins monetários e não usar para ofender terceiros**. Este protótipo é só para teste interno; revise essas condições antes de qualquer divulgação.
 - `bgm_battle.mp3` e os efeitos `deal`, `flip`, `win`, `lose`, `tie`, `special` foram sintetizados para o protótipo (originais).
 - Fontes: Archivo Black e Fira Sans (SIL Open Font License).
+
+## Julgamentos e EX Score
+Do ponto de vista do jogador, a cada rodada (`engine.js`, final de `resolve`):
+- **Marvelous** vitória com margem ≥ 5 · **Perfect** margem 2–4 · **Great** margem 1 · **Good** vitória por desempate (Level/Max Combo/BPM) · **Miss** derrota ou empate técnico.
+- **O.K. / N.G.** só em rodadas de **FREEZE** (a skill "hold"), somados ao julgamento acima: O.K. se você vence, N.G. se perde.
+- **EX Score** = 4×Marvelous + 3×Perfect + 2×Great + 1×Good + 0×Miss + 4×O.K. + 0×N.G. (tabela `EXPTS` em `data.js`).

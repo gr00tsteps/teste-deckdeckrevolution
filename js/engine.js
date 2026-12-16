@@ -5,7 +5,8 @@ const song = c => SONG_BY_ID[c.id];
 const mkSide = (songs, specs) => ({ deck: shuffle(songs.map(id => ({ id, v: [...SONG_BY_ID[id].s] }))), mine: 0, grave: [], specials: [...specs], used: [], cur: null, extra: null });
 
 const Eng = {
-  newGame(pS, pE, bS, bE) { return { P: mkSide(pS, pE), B: mkSide(bS, bE), attacker: 'P', round: 0, ties: 0, over: null }; },
+  newGame(pS, pE, bS, bE) { return { P: mkSide(pS, pE), B: mkSide(bS, bE), attacker: 'P', round: 0, ties: 0, over: null, j: { marvelous: 0, perfect: 0, great: 0, good: 0, miss: 0, ok: 0, ng: 0 } }; },
+  exScore(S) { return Object.entries(S.j).reduce((a, [k, n]) => a + n * EXPTS[k], 0); },
   randomDeck() { return { songs: shuffle(SONGS.map(s => s.id)).slice(0, 12), specs: shuffle([...SPEC_KEYS]).slice(0, 5) }; },
   draw(S) { for (const k of 'PB') if (!S[k].cur) S[k].cur = S[k].deck.shift(); }, // só compra quem não tem carta ativa
   botSkill(S) {
@@ -48,6 +49,9 @@ const Eng = {
       const a = song(S.P.cur), b = song(S.B.cur);
       for (const [f, n] of [['lvn', 'Level'], ['cb', 'Max Combo'], ['bpm', 'BPM']]) if (a[f] !== b[f]) {
         R.w = a[f] > b[f] ? 'P' : 'B'; R.tb = `${n} (${a[f]} × ${b[f]})`; R.notes.push(`Empate em ${SK[sk]}: desempate por ${R.tb}`); break; } }
+    // efeitos permanentes dos especiais (Boost, Brakes, Jump Off, Freeze Off, Waves): gravados na carta ativa, antes do dano da rodada
+    for (const k of 'PB') { const x = PERM[sp[k]]; if (!x) continue; const c = x[1] > 0 ? S[k].cur : S[other(k)].cur;
+      c.v[x[0]] = Math.max(0, c.v[x[0]] + x[1]); R.notes.push(`${SPECIALS[sp[k]].n}: ${SK[x[0]]} ${x[1] > 0 ? '+' : '−'}${Math.abs(x[1])} permanente (${x[1] > 0 ? nm(k) : nm(other(k))})`); }
     // aplica resultado: a vencedora continua ativa; a perdedora vai ao cemitério
     for (const k of 'PB') if (S[k].extra) S[k].extra.v[sk] = 0;
     if (R.w) { const w = R.w, l = other(w);
@@ -60,6 +64,11 @@ const Eng = {
     for (const k of 'PB') if (S[k].mine > 0) S[k].mine--;
     const dead = k => !S[k].cur && !S[k].deck.length;
     if (dead('P') || dead('B')) S.over = dead('P') && dead('B') ? 'D' : dead('P') ? 'B' : 'P';
+    // julgamento da rodada (do ponto de vista do jogador): vitória por margem >=5 Marvelous, 2-4 Perfect, 1 Great, desempate Good; derrota/empate técnico Miss.
+    // Em rodadas de FREEZE (hold) há ainda O.K. (venceu) ou N.G. (perdeu/empate técnico).
+    const d = Math.abs(R.t.P - R.t.B);
+    R.judge = { step: R.w !== 'P' ? 'miss' : R.tb ? 'good' : d >= 5 ? 'marvelous' : d >= 2 ? 'perfect' : 'great', hold: sk === 4 ? (R.w === 'P' ? 'ok' : 'ng') : null };
+    S.j[R.judge.step]++; if (R.judge.hold) S.j[R.judge.hold]++;
     return R;
   },
 };
