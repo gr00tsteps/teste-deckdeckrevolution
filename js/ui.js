@@ -27,13 +27,20 @@ const ask = t => modal(`<p>${t}</p>`, [['Sim', true, 'big'], ['Não', false]]);
 
 /* ---------- sons globais de interface ---------- */
 let lastH = null;
+const TOUCH = matchMedia('(hover:none)').matches; // celular/tablet: sem hover, preview por toque
 document.addEventListener('pointerover', e => {
+  if (e.pointerType && e.pointerType !== 'mouse') return; // sem som de hover em toque
   const t = e.target.closest('button:not(:disabled),.grid .card,.sprow .card:not(.off)');
   if (t && t !== lastH) { lastH = t; Snd.play('hover', 0.35); } else if (!t) lastH = null;
 });
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && b.id !== 'bM' && b.id !== 'bS') Snd.play(b.dataset.snd || 'click'); });
-$('#bM').onclick = e => (e.target.style.opacity = Snd.toggleM() ? 0.45 : 1);
-$('#bS').onclick = e => (e.target.style.opacity = Snd.toggleS() ? 0.45 : 1);
+$('#bM').onclick = e => (e.currentTarget.style.opacity = Snd.toggleM() ? 0.45 : 1);
+$('#bS').onclick = e => (e.currentTarget.style.opacity = Snd.toggleS() ? 0.45 : 1);
+
+/* ---------- preview por toque (mobile) ---------- */
+const openPreview = id => { $('#pv img').src = img(id); $('#pv').hidden = false; Snd.play('modal', 0.4); };
+$('#pv').onclick = () => ($('#pv').hidden = true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#pv').hidden = true; });
 
 /* ---------- cartas ---------- */
 function mkCard(id, up) {
@@ -73,7 +80,8 @@ function enter() {
   $('#prompt').hidden = true; $('#mainmenu').hidden = false; // o grupo continua centralizado; o logo desliza suavemente para a nova posição
   const dy = y0 - lg.getBoundingClientRect().top; lg.style.transition = 'none'; lg.style.translate = `0 ${dy}px`; void lg.offsetWidth; lg.style.transition = ''; lg.style.translate = '0 0';
 }
-document.addEventListener('pointerdown', enter); document.addEventListener('keydown', enter);
+if (TOUCH) $('#prompt').textContent = 'TOQUE PARA COMEÇAR';
+document.addEventListener('click', enter); document.addEventListener('keydown', enter); // 'click' (e não pointerdown): o toque que abre o menu não atinge o botão que aparece embaixo
 $('#go').onclick = () => { Snd.play('screen'); Snd.bgm('build'); show('build'); refresh(); };
 $('#how').onclick = () => modal(`<h2>Como jogar</h2><ul>
   <li>Monte um deck de <b>12 músicas</b> e <b>5 especiais</b> e enfrente o Bot.</li>
@@ -95,6 +103,8 @@ function tile(id, t, key) {
     Snd.play('select'); refresh();
   };
   zoomable(d, () => id);
+  d.insertAdjacentHTML('beforeend', '<button class="lupa" aria-label="Ampliar">🔍</button>');
+  d.querySelector('.lupa').onclick = e => { e.stopPropagation(); openPreview(id); };
   if (t === 'e') d.title = SPECIALS[key].n + ': ' + SPECIALS[key].d;
   return d;
 }
@@ -103,7 +113,7 @@ function refresh() {
   $('#tS').textContent = `Músicas ${pick.s.size}/12`; $('#tE').textContent = `Especiais ${pick.e.size}/5`;
   $('#tS').classList.toggle('ok', pick.s.size === 12); $('#tE').classList.toggle('ok', pick.e.size === 5);
   const ok = pick.s.size === 12 && pick.e.size === 5; $('#play').disabled = !ok;
-  $('#hint').textContent = ok ? 'Deck completo! Clique em "Jogar vs Bot".' : 'Escolha 12 músicas e 5 especiais. Passe o mouse sobre uma carta para ampliar.';
+  $('#hint').textContent = ok ? 'Deck completo! Clique em "Jogar vs Bot".' : `Escolha 12 músicas e 5 especiais. ${TOUCH ? 'Toque na lupa 🔍 para ampliar uma carta.' : 'Passe o mouse sobre uma carta para ampliar.'}`;
 }
 $('#gS').append(...SONGS.slice().sort((a, b) => a.lvn - b.lvn || a.n.localeCompare(b.n)).map(s => tile(s.id, 's', s.id)));
 $('#gE').append(...SPEC_KEYS.map(k => tile(SPECIALS[k].id, 'e', k)));
@@ -169,6 +179,7 @@ function pickSkill() {
 function pickSpecial(canBack, sk) {
   return gp(r => {
     selSp = null; renderMySp(true); msg(`Skill: ${SK[sk]}. Use um especial (opcional) e confirme.`);
+    if (TOUCH) $('#mHud').scrollIntoView({ behavior: 'smooth', block: 'end' }); // celular baixo: traz a mão de especiais para a tela
     const ok = $('#ok'), un = $('#undo'); ok.hidden = false; ok.disabled = false; ok.textContent = 'Sem especial ▶'; un.hidden = !canBack;
     const end = v => { ok.hidden = un.hidden = true; renderMySp(false); r(v); };
     ok.onclick = () => end(selSp); un.onclick = () => end('back');
@@ -182,11 +193,13 @@ function judge(R) {
 
 async function round() {
   S.round++; const kp = !!S.P.cur, kb = !!S.B.cur; Eng.draw(S); selSp = null; // kp/kb: carta vencedora que continua ativa
+  if (TOUCH) window.scrollTo({ top: 0, behavior: 'smooth' });
   $('#rd').textContent = `ROUND ${S.round}`; $('#pl').innerHTML = ''; $('#calc').innerHTML = ''; $('#ok').hidden = true; $('#undo').hidden = true;
   const oC = $('#oC'), mC = $('#mC'); oC.innerHTML = mC.innerHTML = ''; oC.className = mC.className = 'slot';
   const oc = mkCard(kb ? S.B.cur.id : 0, kb), mc = mkCard(S.P.cur.id, kp); oC.append(oc); mC.append(mc);
   const myId = S.P.cur.id; oc.dataset.id = kb ? S.B.cur.id : '';
   zoomable(mC, () => (mc.classList.contains('up') ? mc.dataset.id || myId : 0)); zoomable(oC, () => +oc.dataset.id || 0);
+  if (TOUCH) { mC.onclick = () => mc.classList.contains('up') && openPreview(+mc.dataset.id || myId); oC.onclick = () => +oc.dataset.id && openPreview(+oc.dataset.id); }
   renderPiles(); renderMySp(false); $('#skills').innerHTML = '';
   if (!kp || !kb) Snd.play('deal');
   await sleep(kp && kb ? 200 : 350);
