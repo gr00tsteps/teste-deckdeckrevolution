@@ -4,44 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DECK DECK REVOLUTION — Protótipo</title>
+<link rel="icon" href="assets/cards/verso.webp">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
-<header><b>DECK DECK REVOLUTION</b><em>protótipo</em><span class="sp"></span>
-  <button id="bM" title="Música">♪</button><button id="bS" title="Efeitos">🔊</button></header>
+<body class="menu">
+<div id="bg">
+  <i class="deco"></i>
+  <img class="planet pl" src="assets/ui/bg/planet_left.png" alt=""><img class="planet pr" src="assets/ui/bg/planet_right.png" alt="">
+  <img class="star t1" src="assets/ui/bg/star.png" alt=""><img class="star t2" src="assets/ui/bg/star.png" alt=""><img class="star t3" src="assets/ui/bg/star.png" alt="">
+  <img class="smoke m1" src="assets/ui/bg/smoke1.png" alt=""><img class="smoke m2" src="assets/ui/bg/smoke2.png" alt="">
+  <img class="rocket" src="assets/ui/bg/rocket.png" alt="">
+  <img class="cloud" src="assets/ui/bg/cloud.png" alt="">
+</div>
+
+<header id="top">
+  <img class="mini" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+  <span class="sp"></span>
+  <button id="bH" data-snd="back" hidden>⌂ Menu</button>
+  <button id="bR" hidden>↻ Reiniciar</button>
+  <button id="bM" title="Música">♪ Música</button>
+  <button id="bS" title="Efeitos sonoros">◖)) Efeitos</button>
+</header>
+
 <main>
   <section id="menu" class="scr">
-    <h1>DECK<br>DECK<br>REVOLUTION</h1>
-    <button class="big" id="go">▶ COMEÇAR</button>
-    <div class="rules">
-      <p><b>Como jogar:</b> monte um deck de <b>12 músicas</b> e <b>5 especiais</b> e enfrente o Bot.</p>
-      <p>Cada rodada, quem ataca escolhe uma skill (STREAM, VOLTAGE, CHAOS, AIR, FREEZE ou TRICKS). O maior valor vence: a carta perdedora vai ao <b>cemitério</b>; a vencedora perde, nessa skill, o valor da carta adversária e <b>continua ativa</b> até ser derrotada (só quem perdeu compra uma nova carta do deck).</p>
-      <p>Antes de revelar as cartas você pode usar <b>1 especial</b> (o Bot também). Vence quem mandar as 12 músicas do rival ao cemitério. Empate na skill: desempate por <b>Level</b>, depois <b>Max Combo</b>, depois <b>BPM</b> (sempre o maior). Se tudo empatar (<b>empate técnico</b>), as duas cartas vão ao cemitério. Valores alterados por dano ou especiais aparecem em marcadores sobre a carta (vermelho = reduzido, verde = bônus).</p>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <div id="prompt" class="blink">PRESSIONE START</div>
+      <nav id="mainmenu" hidden>
+        <button class="mbtn" id="go"><span>Jogar</span></button>
+        <button class="mbtn" id="how"><span>Como jogar</span></button>
+      </nav>
     </div>
+    <p class="credit">Protótipo de card game · visual inspirado no tema PROJECT WORLD (DDR WORLD)</p>
   </section>
 
   <section id="build" class="scr" hidden>
-    <div class="bar"><h2>MONTE SEU DECK</h2>
-      <span id="cS" class="cnt"></span><span id="cE" class="cnt"></span><span class="sp"></span>
-      <button id="rnd">🎲 Aleatório</button><button id="clr">Limpar</button><button id="play" class="big" disabled>JOGAR vs BOT ▶</button></div>
-    <h3>Músicas (12)</h3><div id="gS" class="grid"></div>
-    <h3>Especiais (5)</h3><div id="gE" class="grid"></div>
+    <div class="panel bpanel">
+      <div class="bhead">
+        <h2>Monte seu deck</h2>
+        <div class="tabs">
+          <button class="tab on" data-t="s" id="tS">Músicas 0/12</button>
+          <button class="tab" data-t="e" id="tE">Especiais 0/5</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Escolha 12 músicas e 5 especiais. Passe o mouse sobre uma carta para ampliar.</p>
+      <div id="gS" class="grid"></div>
+      <div id="gE" class="grid" hidden></div>
+      <div class="bfoot">
+        <button id="bk" data-snd="back">◀ Menu</button><span class="sp"></span>
+        <button id="rnd">🎲 Aleatório</button><button id="clr">Limpar</button>
+        <button id="play" class="big" disabled>Jogar vs Bot ▶</button>
+      </div>
+    </div>
   </section>
 
   <section id="battle" class="scr" hidden>
-    <div class="row"><div class="lbl">BOT</div><div id="oD" class="pile"></div><div id="oG" class="pile"></div><div class="lbl s">Deck / Cemitério</div><div id="oSp" class="sprow"></div><div id="oF" class="fld"></div></div>
-    <div id="arena">
+    <div class="hud panel" id="oHud">
+      <div class="who">BOT</div>
+      <div class="gauge" id="oGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div>
+      <div class="pw"><div id="oD" class="pile"></div><small>Deck</small></div>
+      <div class="pw"><div id="oG" class="pile"></div><small>Cemitério</small></div>
+      <div id="oSp" class="sprow"></div><div id="oF" class="fld"></div>
+    </div>
+
+    <div id="arena" class="panel">
       <div id="oC" class="slot"></div>
       <div id="mid"><div id="rd"></div><div id="pl"></div><div id="calc"></div></div>
       <div id="mC" class="slot"></div>
     </div>
     <div id="msg"></div>
     <div id="skills"></div>
-    <div class="row"><div class="lbl">VOCÊ</div><div id="mD" class="pile"></div><div id="mG" class="pile"></div><div class="lbl s">Deck / Cemitério</div><div id="mSp" class="sprow"></div><div id="mF" class="fld"></div><button id="undo" hidden>◀ VOLTAR</button><button id="ok" class="big" hidden></button></div>
+
+    <div class="hud panel" id="mHud">
+      <div class="who">VOCÊ</div>
+      <div class="gauge" id="mGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div>
+      <div class="pw"><div id="mD" class="pile"></div><small>Deck</small></div>
+      <div class="pw"><div id="mG" class="pile"></div><small>Cemitério</small></div>
+      <div id="mSp" class="sprow"></div><div id="mF" class="fld"></div>
+      <div class="acts"><button id="undo" data-snd="back" hidden>◀ Voltar</button><button id="ok" class="big" hidden></button></div>
+    </div>
+  </section>
+
+  <section id="end" class="scr" hidden>
+    <img class="rtitle" src="assets/ui/banner/results.png" alt="Results">
+    <div class="rbox panel">
+      <img id="banner" alt="">
+      <div class="rmain">
+        <div class="rgrade"><img id="gradeImg" alt=""><div id="stars"><img src="assets/ui/banner/stars_off.png" alt=""><img id="starsOn" src="assets/ui/banner/stars_on.png" alt=""></div></div>
+        <div class="rstats" id="stats"></div>
+      </div>
+      <div class="racts"><button class="big" id="again">Revanche ▶</button><button id="chg">Trocar deck</button><button id="mn" data-snd="back">Menu</button></div>
+    </div>
   </section>
 </main>
-<div id="end" hidden></div>
+
+<div id="judge"></div>
+<div id="ready" hidden><img src="assets/ui/banner/ready.png" alt="READY"></div>
+<div id="modal" hidden><div class="mbox panel"><div id="mbody"></div><div id="mbtns"></div></div></div>
 <img id="zoom" alt="" hidden>
+
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/audio.js"></script>

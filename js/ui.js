@@ -1,12 +1,43 @@
 const $ = s => document.querySelector(s);
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-const show = id => { document.querySelectorAll('.scr').forEach(s => (s.hidden = s.id !== id)); zoom.hidden = id === 'menu'; document.body.className = id; };
-const zoom = $('#zoom'); zoom.src = VERSO;
 const nm = k => (k === 'P' ? 'Você' : 'Bot');
+const DECK = 12;
 
+/* ---------- promises abortáveis: reiniciar/voltar ao menu cancela a partida em curso ---------- */
+const ABORT = Symbol('abort'), pend = new Set();
+const gp = ex => new Promise((res, rej) => { const h = { rej, t: 0 }; pend.add(h); ex(v => { pend.delete(h); res(v); }, h); });
+const abortGame = () => { pend.forEach(h => { clearTimeout(h.t); h.rej(ABORT); }); pend.clear(); $('#ready').hidden = true; };
+const sleep = ms => gp((r, h) => { h.t = setTimeout(r, ms); });
+const wait = btn => gp(r => (btn.onclick = () => r()));
+
+/* ---------- telas ---------- */
+const zoom = $('#zoom'); zoom.src = VERSO;
+const show = id => {
+  document.querySelectorAll('.scr').forEach(s => (s.hidden = s.id !== id));
+  document.body.className = id; $('#bH').hidden = id === 'menu'; $('#bR').hidden = id !== 'battle';
+  zoom.hidden = !(id === 'build' || id === 'battle'); window.scrollTo(0, 0);
+};
+function modal(html, btns) {
+  return new Promise(res => {
+    $('#mbody').innerHTML = html; const b = $('#mbtns'); b.innerHTML = '';
+    btns.forEach(([t, v, c]) => { const x = document.createElement('button'); x.textContent = t; x.className = c || ''; x.onclick = () => { $('#modal').hidden = true; res(v); }; b.append(x); });
+    $('#modal').hidden = false; Snd.play('modal');
+  });
+}
+const ask = t => modal(`<p>${t}</p>`, [['Sim', true, 'big'], ['Não', false]]);
+
+/* ---------- sons globais de interface ---------- */
+let lastH = null;
+document.addEventListener('pointerover', e => {
+  const t = e.target.closest('button:not(:disabled),.grid .card,.sprow .card:not(.off)');
+  if (t && t !== lastH) { lastH = t; Snd.play('hover', 0.35); } else if (!t) lastH = null;
+});
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled && b.id !== 'bM' && b.id !== 'bS') Snd.play(b.dataset.snd || 'click'); });
+$('#bM').onclick = e => (e.target.style.opacity = Snd.toggleM() ? 0.45 : 1);
+$('#bS').onclick = e => (e.target.style.opacity = Snd.toggleS() ? 0.45 : 1);
+
+/* ---------- cartas ---------- */
 function mkCard(id, up) {
-  const d = document.createElement('div');
-  d.className = 'card' + (up ? ' up' : '');
+  const d = document.createElement('div'); d.className = 'card' + (up ? ' up' : '');
   d.innerHTML = `<div class="in"><img class="bk" src="${VERSO}" alt=""><img class="fr" src="${id ? img(id) : VERSO}" alt=""></div>`;
   return d;
 }
@@ -14,26 +45,51 @@ function zoomable(el, getId) {
   el.onmouseenter = () => { const id = getId(); if (id) zoom.src = img(id); };
   el.onmouseleave = () => (zoom.src = VERSO);
 }
+function setPile(el, n) { el.innerHTML = n ? `<img src="${VERSO}" alt=""><b>${n}</b>` : '<i>vazio</i>'; }
+function setGauge(sel, n) {
+  const g = $(sel); g.style.setProperty('--p', (n / DECK) * 100 + '%'); g.dataset.s = n >= DECK ? 'full' : n <= 3 ? 'danger' : 'ok'; g.querySelector('b').textContent = `${n}/${DECK}`;
+}
 // Marcadores sobre os atributos da carta (posições no layout original, em %). Só aparecem onde o valor difere do impresso.
 const POS = [[11, 60.5], [11, 67], [87, 61], [87, 67.2], [11, 73.5], [87, 73.8]];
 function overlay(cardEl, shown, id, sk) {
   cardEl.querySelectorAll('.bd').forEach(b => b.remove());
   const printed = SONG_BY_ID[id].s;
-  shown.forEach((v, i) => { const d = v - printed[i]; if (!d && i !== sk) return;
+  shown.forEach((v, i) => {
+    const d = v - printed[i]; if (!d && i !== sk) return;
     const b = document.createElement('div'); b.className = 'bd ' + (d < 0 ? 'dn' : d > 0 ? 'up' : 'pk');
-    b.style.left = POS[i][0] + '%'; b.style.top = POS[i][1] + '%';
-    b.textContent = String(v).padStart(2, '0'); b.title = `${SK[i]}: impresso ${printed[i]}`; cardEl.append(b); });
+    b.style.left = POS[i][0] + '%'; b.style.top = POS[i][1] + '%'; b.textContent = String(v).padStart(2, '0');
+    b.title = `${SK[i]}: impresso ${printed[i]}`; cardEl.append(b);
+  });
 }
-function setPile(el, n) { el.innerHTML = n ? `<img src="${VERSO}" alt=""><b>${n}</b>` : '<i>vazio</i>'; }
-const wait = btn => new Promise(r => (btn.onclick = () => { Snd.play('click'); r(); }));
+// Valores atuais da carta ativa, com o bônus duradouro do Shock Arrow (+1 nas músicas ⚡ enquanto ativo)
+const curVals = k => { const c = S[k].cur, b = S[k].mine > 0 && SHOCK.includes(c.id) ? 1 : 0; return c.v.map(x => x + b); };
 
-/* ---------- Menu / Deck builder ---------- */
+/* ---------- menu ---------- */
+let started = false;
+function enter() {
+  if (started || $('#menu').hidden) return; started = true;
+  Snd.play('coin'); Snd.play('logo'); Snd.bgm('menu');
+  const lg = document.querySelector('.logo'), y0 = lg.getBoundingClientRect().top;
+  $('#prompt').hidden = true; $('#mainmenu').hidden = false; // o grupo continua centralizado; o logo desliza suavemente para a nova posição
+  const dy = y0 - lg.getBoundingClientRect().top; lg.style.transition = 'none'; lg.style.translate = `0 ${dy}px`; void lg.offsetWidth; lg.style.transition = ''; lg.style.translate = '0 0';
+}
+document.addEventListener('pointerdown', enter); document.addEventListener('keydown', enter);
+$('#go').onclick = () => { Snd.play('screen'); Snd.bgm('build'); show('build'); refresh(); };
+$('#how').onclick = () => modal(`<h2>Como jogar</h2><ul>
+  <li>Monte um deck de <b>12 músicas</b> e <b>5 especiais</b> e enfrente o Bot.</li>
+  <li>Quem ataca escolhe uma skill (STREAM, VOLTAGE, CHAOS, AIR, FREEZE ou TRICKS). O maior valor vence; a carta perdedora vai ao <b>cemitério</b>.</li>
+  <li>A vencedora perde, nessa skill, o valor da carta adversária e <b>continua ativa</b> até ser derrotada. Só quem perdeu compra uma nova carta.</li>
+  <li>Antes da revelação, cada lado pode usar <b>1 especial</b>.</li>
+  <li>Empate na skill: desempate por <b>Level</b>, depois <b>Max Combo</b>, depois <b>BPM</b>. Empate técnico: as duas cartas vão ao cemitério.</li>
+  <li>Vence quem mandar as 12 músicas do rival ao cemitério.</li></ul>`, [['Entendi', true, 'big']]);
+
+/* ---------- deck builder ---------- */
 const pick = { s: new Set(), e: new Set() };
 function tile(id, t, key) {
   const d = mkCard(id, true); d.dataset.t = t; d.dataset.k = key;
   d.onclick = () => {
     const set = pick[t], lim = t === 's' ? 12 : 5;
-    if (set.has(key)) set.delete(key); else if (set.size < lim) set.add(key); else return Snd.play('lose');
+    if (set.has(key)) set.delete(key); else if (set.size < lim) set.add(key); else return Snd.play('invalid');
     Snd.play('select'); refresh();
   };
   zoomable(d, () => id);
@@ -42,26 +98,31 @@ function tile(id, t, key) {
 }
 function refresh() {
   document.querySelectorAll('#build .card').forEach(c => c.classList.toggle('sel', pick[c.dataset.t].has(c.dataset.t === 's' ? +c.dataset.k : c.dataset.k)));
-  $('#cS').textContent = `Músicas ${pick.s.size}/12`; $('#cE').textContent = `Especiais ${pick.e.size}/5`;
-  $('#cS').classList.toggle('ok', pick.s.size === 12); $('#cE').classList.toggle('ok', pick.e.size === 5);
-  $('#play').disabled = !(pick.s.size === 12 && pick.e.size === 5);
+  $('#tS').textContent = `Músicas ${pick.s.size}/12`; $('#tE').textContent = `Especiais ${pick.e.size}/5`;
+  $('#tS').classList.toggle('ok', pick.s.size === 12); $('#tE').classList.toggle('ok', pick.e.size === 5);
+  const ok = pick.s.size === 12 && pick.e.size === 5; $('#play').disabled = !ok;
+  $('#hint').textContent = ok ? 'Deck completo! Clique em "Jogar vs Bot".' : 'Escolha 12 músicas e 5 especiais. Passe o mouse sobre uma carta para ampliar.';
 }
-$('#gS').append(...SONGS.map(s => tile(s.id, 's', s.id)));
+$('#gS').append(...SONGS.slice().sort((a, b) => a.lvn - b.lvn || a.n.localeCompare(b.n)).map(s => tile(s.id, 's', s.id)));
 $('#gE').append(...SPEC_KEYS.map(k => tile(SPECIALS[k].id, 'e', k)));
-$('#go').onclick = () => { Snd.play('click'); Snd.bgm('menu'); show('build'); refresh(); };
-$('#clr').onclick = () => { pick.s.clear(); pick.e.clear(); Snd.play('click'); refresh(); };
+document.querySelectorAll('.tab').forEach(t => (t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('#gS').hidden = t.dataset.t !== 's'; $('#gE').hidden = t.dataset.t !== 'e';
+}));
+$('#clr').onclick = () => { pick.s.clear(); pick.e.clear(); refresh(); };
 $('#rnd').onclick = () => { const r = Eng.randomDeck(); pick.s = new Set(r.songs); pick.e = new Set(r.specs); Snd.play('select'); refresh(); };
-$('#play').onclick = () => { Snd.play('click'); startBattle(); };
-$('#bM').onclick = e => (e.target.style.opacity = Snd.toggleM() ? 0.4 : 1);
-$('#bS').onclick = e => (e.target.style.opacity = Snd.toggleS() ? 0.4 : 1);
+$('#bk').onclick = () => goMenu(true);
+$('#play').onclick = () => startBattle();
 
-/* ---------- Batalha ---------- */
-let S, selSp = null;
+/* ---------- batalha ---------- */
+let S, selSp = null, playing = false, botDeck = null;
 const msg = t => ($('#msg').textContent = t);
+const alive = k => S[k].deck.length + (S[k].cur ? 1 : 0) + (S[k].extra ? 1 : 0);
 
 function renderPiles() {
   setPile($('#oD'), S.B.deck.length); setPile($('#oG'), S.B.grave.length);
   setPile($('#mD'), S.P.deck.length); setPile($('#mG'), S.P.grave.length);
+  setGauge('#oGauge', alive('B')); setGauge('#mGauge', alive('P'));
   for (const [k, e] of [['P', '#mF'], ['B', '#oF']]) $(e).textContent = S[k].mine > 0 ? '⚡ SHOCK ARROW ATIVO' : '';
   const o = $('#oSp'); o.innerHTML = '';
   S.B.specials.forEach(() => { const c = mkCard(0, false); c.classList.add('sm'); o.append(c); });
@@ -75,51 +136,55 @@ function renderMySp(enabled) {
     zoomable(c, () => SPECIALS[k].id);
     if (enabled) c.onclick = () => {
       selSp = selSp === k ? null : k; Snd.play('select'); renderMySp(true);
-      $('#ok').textContent = selSp ? `USAR ${SPECIALS[k].n.toUpperCase()} ▶` : 'SEM ESPECIAL ▶';
+      $('#ok').textContent = selSp ? `Usar ${SPECIALS[k].n} ▶` : 'Sem especial ▶';
       msg(selSp ? `${SPECIALS[k].n}: ${SPECIALS[k].d}` : 'Use um especial (opcional) e confirme.');
     };
     el.append(c);
   });
   if (!S.P.specials.length) el.innerHTML = '<i>sem especiais</i>';
 }
-// Valores atuais da carta ativa, já com o bônus duradouro do Shock Arrow (+1 em tudo nas músicas ⚡ enquanto ativo)
-const curVals = k => { const c = S[k].cur, b = S[k].mine > 0 && SHOCK.includes(c.id) ? 1 : 0; return c.v.map(x => x + b); };
 function renderSkills(sel, locked, onPick) {
   const box = $('#skills'), cur = S.P.cur, base = song(cur).s, vals = curVals('P'); box.innerHTML = '';
   SK.forEach((n, i) => {
     const b = document.createElement('button'), d = base[i] - vals[i];
-    b.className = `sk s${i}` + (sel === i ? ' sel' : '');
+    b.className = `sk s${i}` + (sel === i ? ' sel' : ''); b.dataset.snd = 'select';
     b.innerHTML = `<small>${n}</small><b>${vals[i]}</b>${d ? `<i class="${d < 0 ? 'bf' : ''}">${d < 0 ? '+' + -d : '−' + d}</i>` : ''}`;
     b.disabled = locked; box.append(b);
     if (!locked) b.onclick = () => onPick(i);
   });
 }
 function pickSkill() {
-  return new Promise(r => {
-    let sel = null; const ok = $('#ok'); ok.hidden = false; ok.disabled = true; ok.textContent = 'ESCOLHA UMA SKILL';
+  return gp(r => {
+    let sel = null; const ok = $('#ok'); ok.hidden = false; ok.disabled = true; ok.textContent = 'Escolha uma skill';
     const draw = () => renderSkills(sel, false, i => {
-      sel = sel === i ? null : i; Snd.play('select'); ok.disabled = sel === null;
-      ok.textContent = sel === null ? 'ESCOLHA UMA SKILL' : `CONFIRMAR ${SK[sel]} ▶`; draw(); });
+      sel = sel === i ? null : i; ok.disabled = sel === null;
+      ok.textContent = sel === null ? 'Escolha uma skill' : `Confirmar ${SK[sel]} ▶`; draw(); });
     draw();
-    ok.onclick = () => { Snd.play('click'); ok.hidden = true; ok.disabled = false; r(sel); };
+    ok.onclick = () => { ok.hidden = true; ok.disabled = false; r(sel); };
   });
 }
 // Fase dos especiais: seleciona/desseleciona; "Voltar" (só se você atacou) refaz a escolha da skill.
 function pickSpecial(canBack, sk) {
-  return new Promise(r => {
+  return gp(r => {
     selSp = null; renderMySp(true); msg(`Skill: ${SK[sk]}. Use um especial (opcional) e confirme.`);
-    const ok = $('#ok'), un = $('#undo'); ok.hidden = false; ok.disabled = false; ok.textContent = 'SEM ESPECIAL ▶'; un.hidden = !canBack;
-    const end = v => { ok.hidden = un.hidden = true; Snd.play('click'); renderMySp(false); r(v); };
+    const ok = $('#ok'), un = $('#undo'); ok.hidden = false; ok.disabled = false; ok.textContent = 'Sem especial ▶'; un.hidden = !canBack;
+    const end = v => { ok.hidden = un.hidden = true; renderMySp(false); r(v); };
     ok.onclick = () => end(selSp); un.onclick = () => end('back');
   });
+}
+function judge(R) {
+  const d = Math.abs(R.t.P - R.t.B);
+  const n = !R.w ? 'ng' : R.w === 'B' ? 'miss' : R.tb ? 'good' : d >= 5 ? 'marvelous' : d >= 2 ? 'perfect' : 'great';
+  const j = $('#judge'); j.classList.remove('go'); j.innerHTML = `<img src="assets/ui/judge/${n}.png" alt="">`; void j.offsetWidth; j.classList.add('go');
 }
 
 async function round() {
   S.round++; const kp = !!S.P.cur, kb = !!S.B.cur; Eng.draw(S); selSp = null; // kp/kb: carta vencedora que continua ativa
-  $('#rd').textContent = `RODADA ${S.round}`; $('#pl').innerHTML = ''; $('#calc').innerHTML = ''; $('#ok').hidden = true; $('#undo').hidden = true;
+  $('#rd').textContent = `ROUND ${S.round}`; $('#pl').innerHTML = ''; $('#calc').innerHTML = ''; $('#ok').hidden = true; $('#undo').hidden = true;
   const oC = $('#oC'), mC = $('#mC'); oC.innerHTML = mC.innerHTML = ''; oC.className = mC.className = 'slot';
   const oc = mkCard(kb ? S.B.cur.id : 0, kb), mc = mkCard(S.P.cur.id, kp); oC.append(oc); mC.append(mc);
-  const myId = S.P.cur.id; zoomable(mC, () => (mc.classList.contains('up') ? mc.dataset.id || myId : 0));
+  const myId = S.P.cur.id; oc.dataset.id = kb ? S.B.cur.id : '';
+  zoomable(mC, () => (mc.classList.contains('up') ? mc.dataset.id || myId : 0)); zoomable(oC, () => +oc.dataset.id || 0);
   renderPiles(); renderMySp(false); $('#skills').innerHTML = '';
   if (!kp || !kb) Snd.play('deal');
   await sleep(kp && kb ? 200 : 350);
@@ -138,34 +203,65 @@ async function round() {
   const bs = Eng.botSpecial(S, sk); // decidido em segredo, depois que você confirma
   const R = Eng.resolve(S, sk, { P: ps, B: bs }); selSp = null; renderMySp(false);
   const pl = $('#pl');
-  for (const k of 'PB') if (R.sp[k]) { const c = mkCard(SPECIALS[R.sp[k]].id, true); c.classList.add('pop'); c.title = nm(k); pl.append(c); const l = document.createElement('small'); l.textContent = nm(k); c.append(l); Snd.play('special'); await sleep(450); }
+  for (const k of 'PB') if (R.sp[k]) {
+    const c = mkCard(SPECIALS[R.sp[k]].id, true); c.classList.add('pop'); c.title = nm(k); pl.append(c);
+    const l = document.createElement('small'); l.textContent = nm(k); c.append(l); Snd.play(R.sp[k] === 'mine' ? 'shock' : 'special'); await sleep(550);
+  }
   if (R.ids.P !== myId) { mc.classList.remove('up'); await sleep(450); mc.querySelector('.fr').src = img(R.ids.P); mc.dataset.id = R.ids.P; mc.classList.add('up'); Snd.play('flip'); await sleep(650); }
-  oc.querySelector('.fr').src = img(R.ids.B); if (!oc.classList.contains('up')) { oc.classList.add('up'); Snd.play('flip'); await sleep(800); }
+  oc.querySelector('.fr').src = img(R.ids.B); oc.dataset.id = R.ids.B;
+  if (!oc.classList.contains('up')) { oc.classList.add('up'); Snd.play('flip'); await sleep(800); }
 
   overlay(mc, R.eff.P, R.ids.P, sk); overlay(oc, R.eff.B, R.ids.B, sk); // bônus/penalidades da rodada
   const cls = R.w === 'P' ? 'w' : R.w === 'B' ? 'l' : 't';
   $('#calc').innerHTML = `<div class="vs"><span>${SK[sk]}</span><b class="${R.w === 'B' ? 'lose' : 'win'}">${R.t.P}</b> × <b class="${R.w === 'P' ? 'lose' : 'win'}">${R.t.B}</b></div>` +
     `<ul>${R.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="res ${cls}">${R.w === 'P' ? 'VOCÊ VENCEU!' : R.w === 'B' ? 'BOT VENCEU' : 'EMPATE TÉCNICO'}${R.tb ? '<small> (desempate)</small>' : ''}</div>`;
-  Snd.play(R.w === 'P' ? 'win' : R.w === 'B' ? 'lose' : 'tie');
+  judge(R); Snd.play(R.w === 'P' ? 'win' : R.w === 'B' ? 'lose' : 'tie');
   const [wc, lc] = R.w === 'P' ? [mC, oC] : R.w === 'B' ? [oC, mC] : [null, null];
   if (wc) { wc.classList.add('win'); lc.classList.add(lc === oC ? 'dieUp' : 'dieDn'); } else { oC.classList.add('dieUp'); mC.classList.add('dieDn'); }
   await sleep(1000); renderPiles();
   msg(R.w ? `${R.w === 'P' ? 'A carta do Bot vai' : 'Sua carta vai'} para o cemitério. A vencedora continua ativa na próxima rodada.` : 'Empate técnico: as duas cartas vão para o cemitério.');
-  if (!S.over) { const ok = $('#ok'); ok.hidden = false; ok.textContent = 'PRÓXIMA RODADA ▶'; await wait(ok); ok.hidden = true; }
-  else await sleep(900);
+  if (!S.over) { const ok = $('#ok'); ok.hidden = false; ok.disabled = false; ok.textContent = 'Próxima rodada ▶'; await wait(ok); ok.hidden = true; }
+  else await sleep(1100);
 }
 
-async function startBattle() {
-  const b = Eng.randomDeck();
+async function startBattle(sameBot) {
+  abortGame(); playing = true;
+  botDeck = sameBot && botDeck ? botDeck : Eng.randomDeck(); const b = botDeck;
   S = Eng.newGame([...pick.s], [...pick.e], b.songs, b.specs);
-  $('#end').hidden = true; show('battle'); Snd.bgm('battle');
-  while (!S.over) await round();
-  const r = S.over, e = $('#end');
-  Snd.bgm('menu'); Snd.play(r === 'P' ? 'victory' : 'defeat');
-  e.innerHTML = `<div class="box"><h1 class="${r}">${r === 'P' ? 'VITÓRIA!' : r === 'B' ? 'DERROTA' : 'EMPATE'}</h1>
-    <p>${r === 'P' ? 'Você mandou todas as músicas do Bot ao cemitério.' : r === 'B' ? 'Todas as suas músicas foram ao cemitério.' : 'Os dois baralhos acabaram juntos.'} (${S.round} rodadas)</p>
-    <button class="big" id="again">REVANCHE ▶</button><button id="chg">Trocar deck</button></div>`;
-  e.hidden = false;
-  $('#again').onclick = () => { Snd.play('click'); startBattle(); };
-  $('#chg').onclick = () => { Snd.play('click'); e.hidden = true; show('build'); };
+  show('battle'); Snd.bgm('battle'); $('#oC').innerHTML = $('#mC').innerHTML = $('#calc').innerHTML = $('#pl').innerHTML = ''; $('#skills').innerHTML = ''; $('#rd').textContent = '';
+  renderPiles(); renderMySp(false); msg('');
+  try {
+    $('#ready').hidden = false; Snd.play('start'); await sleep(1500); $('#ready').hidden = true;
+    while (!S.over) await round();
+  } catch (err) { if (err === ABORT) return; throw err; }
+  playing = false; results(S.over).catch(e => { if (e !== ABORT) throw e; });
 }
+
+/* ---------- resultados ---------- */
+function gradeTier(r) {
+  const a = alive('P'), killed = S.B.grave.length;
+  if (r === 'P') { const th = [1, .92, .83, .75, .67, .58, .5, .42, .33, .25, .17]; const i = th.findIndex(x => a / DECK >= x - 1e-9); return i < 0 ? 12 : i + 1; }
+  if (r === 'D') return 13;
+  const f = killed / DECK; return f >= .75 ? 15 : f >= .4 ? 16 : 17;
+}
+async function results(r) {
+  const tier = gradeTier(r), stars = tier <= 8 ? 3 : tier <= 11 ? 2 : tier <= 14 ? 1 : 0;
+  $('#banner').src = `assets/ui/banner/stage_${r === 'B' ? 'failed' : 'cleared'}.png`; $('#banner').style.opacity = r === 'D' ? .75 : 1;
+  $('#gradeImg').src = `assets/ui/grades/${String(tier).padStart(2, '0')}.png`; $('#starsOn').style.setProperty('--st', stars / 3 * 100 + '%');
+  const rows = [['Rodadas', S.round], ['Suas cartas restantes', `${alive('P')}/${DECK}`], ['Cartas do Bot derrotadas', `${S.B.grave.length}/${DECK}`], ['Especiais usados', `${S.P.used.length}/5`]];
+  $('#stats').innerHTML = rows.map(([a, b], i) => `<div class="row" style="animation-delay:${1.2 + i * .25}s"><span>${a}</span><b>${b}</b></div>`).join('');
+  show('end'); Snd.stop(); Snd.play(r === 'P' ? 'cleared' : r === 'B' ? 'gameover' : 'draw');
+  if (r === 'P' && alive('P') === DECK) Snd.play('fullcombo');
+  await sleep(900); Snd.play('resultin'); await sleep(600); Snd.play('score'); await sleep(2200); Snd.bgm('results');
+}
+$('#again').onclick = () => startBattle();
+$('#chg').onclick = () => { abortGame(); Snd.bgm('build'); show('build'); };
+$('#mn').onclick = () => goMenu(true);
+
+/* ---------- Menu / Reiniciar ---------- */
+async function goMenu(force) {
+  if (!force && playing && !(await ask('Voltar ao menu inicial? A partida atual será perdida.'))) return;
+  abortGame(); playing = false; show('menu'); Snd.bgm('menu');
+}
+$('#bH').onclick = () => goMenu(!playing);
+$('#bR').onclick = async () => { if (await ask('Reiniciar a partida? O progresso atual será perdido (mesmo deck, mesmos decks do Bot).')) startBattle(true); };
