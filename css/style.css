@@ -622,3 +622,18 @@ body.battle #zoom{width:var(--lw)}
   .tcs{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}.tcs small{font-size:9px}.tcs .combo,.tcs img{max-height:26px}
   #tutorial:has(#tarena[hidden]) #tfree .jrow{margin:2px 3px}
 }
+
+/* Tutorial, passo 1 (celular deitado): dois "HUDs" lado a lado, como na batalha (foto, nome, ENERGY, deck e cemitério) */
+.tav2{display:none}
+@media(max-height:520px) and (orientation:landscape){
+  #tfree .tdecks{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;height:100%;align-items:stretch}
+  .tdk{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"av who" "av ga" "av pi";align-content:center;align-items:center;column-gap:12px;row-gap:6px;padding:8px 14px;
+    background:#1a1a1a var(--stripe);border:3px solid #ff547099;border-radius:14px;box-shadow:0 4px 0 #0007}
+  .tdk.me{border-color:#00ffba88}
+  .tav2{display:block;grid-area:av;width:clamp(52px,9vw,84px);aspect-ratio:1;object-fit:contain;border-radius:50%;background:#0008;border:3px solid #ff5470}
+  .tdk.me .tav2{border-color:var(--mint)}
+  .tdk .who{grid-area:who;font-size:clamp(15px,4.2vh,22px)}
+  .tdk .gauge{grid-area:ga;width:calc(100% - 52px);margin:0}.tdk .gauge b{font-size:12px}
+  .tdk .tpiles{grid-area:pi;gap:16px}.tdk .pile{width:clamp(30px,5.5vw,44px)}.tdk .pw small{display:block;font-size:10px}
+}
+@media(max-height:340px) and (orientation:landscape){.tav2{width:44px}.tdk{padding:4px 10px;column-gap:8px;row-gap:3px}.tdk .pile{width:28px}}

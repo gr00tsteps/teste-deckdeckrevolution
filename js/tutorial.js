@@ -58,7 +58,7 @@ const STEPS = [
   { t: 'Bem-vindo ao Deck Deck Revolution!', p: () => 'Este é um duelo de cartas de música. Cada jogador entra com <b>12 músicas</b> e <b>5 cartas especiais</b>. Vence quem mandar as <b>12 músicas do rival ao cemitério</b>. A barra <b>ENERGY</b> mostra quantas músicas ainda estão vivas.',
     run: async () => {
       tel('tfree').hidden = false;
-      tel('tfree').innerHTML = `<div class="tdecks">${['VOCÊ', 'BOT'].map((w, k) => `<div class="tdk"><div class="who" style="color:${k ? '#ff5470' : 'var(--mint)'}">${w}</div>
+      tel('tfree').innerHTML = `<div class="tdecks">${['VOCÊ', 'BOT'].map((w, k) => `<div class="tdk ${k ? 'bot' : 'me'}"><img class="tav2" src="assets/ui/avatar/${k ? 'bot' : 'player'}.webp" alt=""><div class="who" style="color:${k ? '#ff5470' : 'var(--mint)'}">${w}</div>
         <div class="gauge" data-s="full" style="--p:100%"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b>12/12</b></div>
         <div class="tpiles"><div class="pw"><div class="pile"><img src="${VERSO}" alt=""><b>12</b></div><small>Deck</small></div><div class="pw"><div class="pile"><i>vazio</i></div><small>Cemitério</small></div></div></div>`).join('')}</div>`;
     } },
