@@ -14,7 +14,7 @@ const zoom = $('#zoom'); zoom.src = VERSO;
 const show = id => {
   document.querySelectorAll('.scr').forEach(s => (s.hidden = s.id !== id));
   document.body.className = id; $('#bH').hidden = id === 'menu'; $('#bR').hidden = id !== 'battle';
-  zoom.hidden = !(id === 'build' || id === 'battle'); window.scrollTo(0, 0);
+  zoom.hidden = !(id === 'build' || id === 'battle'); $('#lstats').hidden = id !== 'battle'; window.scrollTo(0, 0);
 };
 function modal(html, btns) {
   return new Promise(res => {
@@ -73,8 +73,14 @@ const curVals = k => { const c = S[k].cur, b = S[k].mine > 0 && SHOCK.includes(c
 
 /* ---------- menu ---------- */
 let started = false;
+const PHONE = matchMedia('(hover:none) and (pointer:coarse) and (max-width:900px), (hover:none) and (pointer:coarse) and (max-height:520px)').matches;
+async function lockLandscape() {
+  if (!PHONE) return;
+  try { if (!document.fullscreenElement && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); } catch (e) {}
+  try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+}
 function enter() {
-  if (started || $('#menu').hidden) return; started = true;
+  if (started || $('#menu').hidden) return; started = true; lockLandscape();
   Snd.play('coin'); Snd.play('logo'); Snd.bgm('menu');
   const lg = document.querySelector('.logo'), y0 = lg.getBoundingClientRect().top;
   $('#prompt').hidden = true; $('#mainmenu').hidden = false; // o grupo continua centralizado; o logo desliza suavemente para a nova posição
@@ -100,7 +106,40 @@ function tile(id, t, key) {
   if (t === 'e') d.title = SPECIALS[key].n + ': ' + SPECIALS[key].d;
   return d;
 }
+/* ---------- Groove Radar (soma das skills das 12 músicas escolhidas) ---------- */
+const RC = { x: 150, y: 124, R: 77 }, NS = 'http://www.w3.org/2000/svg';
+const RAD_MAX = SK.map((_, i) => SONGS.map(s => s.s[i]).sort((a, b) => b - a).slice(0, DECK).reduce((a, b) => a + b, 0)); // deck "perfeito" = 100% do eixo
+const radPt = (i, f) => { const a = (-90 + 72 * i) * Math.PI / 180; return [RC.x + RC.R * f * Math.cos(a), RC.y + RC.R * f * Math.sin(a)]; };
+const radPoly = fr => fr.map((f, i) => radPt(i, Math.max(f, 0.02)).map(n => n.toFixed(1)).join(',')).join(' ');
+const radLbl = [[150, 13, 62], [253, 84, 56], [240, 200, 60], [60, 200, 42], [47, 84, 70]]; // [x, y, largura] do rótulo de cada eixo (mesma ordem de RADAR_ORDER)
+let radCur = [0, 0, 0, 0, 0], radAnim = 0;
+function svgEl(t, at, txt) { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
+(function buildRadar() {
+  const s = $('#rsvg'), ring = f => [0, 1, 2, 3, 4].map(i => radPt(i, f).join(',')).join(' ');
+  s.append(svgEl('defs', {}), svgEl('circle', { cx: RC.x, cy: RC.y, r: 93, fill: '#0b0b0b', stroke: '#000', 'stroke-width': 5 }), svgEl('circle', { cx: RC.x, cy: RC.y, r: 89, fill: 'none', stroke: '#6b6b6b', 'stroke-width': 2 }));
+  [0.25, 0.5, 0.75].forEach(f => s.append(svgEl('polygon', { points: ring(f), fill: 'none', stroke: '#fff', 'stroke-opacity': 0.18 })));
+  for (let i = 0; i < 5; i++) { const [x, y] = radPt(i, 1); s.append(svgEl('line', { x1: RC.x, y1: RC.y, x2: x, y2: y, stroke: '#fff', 'stroke-opacity': 0.55, 'stroke-dasharray': '1.5 5.5', 'stroke-width': 3 })); }
+  s.append(svgEl('polygon', { points: ring(1), fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-opacity': 0.9 }));
+  s.append(svgEl('polygon', { id: 'rpoly', points: radPoly(radCur), fill: '#02f5b2', 'fill-opacity': 0.72, stroke: '#aaffe6', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  RADAR_ORDER.forEach((k, i) => {
+    const [x, y, w] = radLbl[i], c = SK_COLOR[k];
+    s.append(svgEl('rect', { x: x - w / 2, y: y - 9, width: w, height: 18, rx: 9, fill: '#111', stroke: c, 'stroke-width': 2.5 }), svgEl('text', { x, y: y + 4, class: 'rn', 'text-anchor': 'middle' }, SK[k]), svgEl('text', { id: 'rv' + k, x, y: y + 27, class: 'rval', 'text-anchor': 'middle' }, '0'));
+  });
+  const sk = $('#skulls'); for (let i = 0; i < 10; i++) sk.insertAdjacentHTML('beforeend', '<img src="assets/ui/radar/skull.png" alt="">');
+  $('#rtog').onclick = () => { const o = $('#radar').classList.toggle('open'); $('#rtog').setAttribute('aria-expanded', o); };
+})();
+function updateRadar() {
+  const sum = SK.map((_, i) => [...pick.s].reduce((a, id) => a + SONG_BY_ID[id].s[i], 0));
+  const to = RADAR_ORDER.map(k => Math.min(1, sum[k] / RAD_MAX[k]));
+  SK.forEach((_, k) => k !== 5 && ($('#rv' + k).textContent = sum[k]));
+  $('#trv').textContent = sum[5]; const n = Math.min(10, Math.floor(sum[5] / TRICKS_PER_SKULL));
+  document.querySelectorAll('#skulls img').forEach((im, i) => im.classList.toggle('on', i < n));
+  const from = [...radCur], t0 = performance.now(); cancelAnimationFrame(radAnim);
+  const step = t => { const p = Math.min(1, (t - t0) / 350), e = 1 - (1 - p) ** 3; radCur = from.map((f, i) => f + (to[i] - f) * e); $('#rpoly').setAttribute('points', radPoly(radCur)); if (p < 1) radAnim = requestAnimationFrame(step); };
+  radAnim = requestAnimationFrame(step);
+}
 function refresh() {
+  updateRadar();
   document.querySelectorAll('#build .card').forEach(c => { // numera as cartas escolhidas na ordem de escolha (= ordem de compra na partida)
     const set = pick[c.dataset.t], key = c.dataset.t === 's' ? +c.dataset.k : c.dataset.k, has = set.has(key);
     c.classList.toggle('sel', has); if (has) c.dataset.n = [...set].indexOf(key) + 1; else delete c.dataset.n; });
@@ -186,6 +225,12 @@ function showCombo(c, el = $('#combo')) {
   el.querySelector('.cl').src = `assets/ui/combo/label_${c.tier}.png`;
   el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
 }
+// Painel de julgamentos e Max Combo em tempo real (canto inferior esquerdo da batalha, só PC)
+const JK = ['marvelous', 'perfect', 'great', 'good', 'miss', 'ok', 'ng'];
+function updateStats(quiet) {
+  const vals = { ...Object.fromEntries(JK.map(k => [k, S ? S.j[k] : 0])), max: S ? S.maxCombo : 0 };
+  Object.entries(vals).forEach(([k, v]) => { const el = $('#j-' + k); if (!quiet && +el.textContent !== v) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } el.textContent = v; });
+}
 function judge(R) {
   const { step, hold } = R.judge, el = $('#judge'); el.classList.remove('go');
   el.innerHTML = `<img src="assets/ui/judge/${step}.png" alt="">` + (hold ? `<img class="hold" src="assets/ui/judge/${hold}.png" alt="">` : '');
@@ -233,7 +278,7 @@ async function round() {
   const cls = R.w === 'P' ? 'w' : R.w === 'B' ? 'l' : 't';
   $('#calc').innerHTML = `<div class="vs"><span>${SK[sk]}</span><b class="${R.w === 'B' ? 'lose' : 'win'}">${R.t.P}</b> × <b class="${R.w === 'P' ? 'lose' : 'win'}">${R.t.B}</b></div>` +
     `<ul>${R.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="res ${cls}">${R.w === 'P' ? 'VOCÊ VENCEU!' : R.w === 'B' ? 'BOT VENCEU' : 'EMPATE TÉCNICO'}${R.tb ? '<small> (desempate)</small>' : ''}</div>`;
-  judge(R); showCombo(R.combo); Snd.play(R.w === 'P' ? 'win' : R.w === 'B' ? 'lose' : 'tie');
+  judge(R); showCombo(R.combo); updateStats(); Snd.play(R.w === 'P' ? 'win' : R.w === 'B' ? 'lose' : 'tie');
   const [wc, lc] = R.w === 'P' ? [mC, oC] : R.w === 'B' ? [oC, mC] : [null, null];
   if (wc) { wc.classList.add('win'); lc.classList.add(lc === oC ? 'dieUp' : 'dieDn'); } else { oC.classList.add('dieUp'); mC.classList.add('dieDn'); }
   await sleep(1000); renderPiles();
@@ -247,7 +292,7 @@ async function startBattle(sameBot) {
   botDeck = sameBot && botDeck ? botDeck : Eng.randomDeck(); const b = botDeck;
   S = Eng.newGame([...pick.s], [...pick.e], b.songs, b.specs, true); // true: seu deck segue a ordem em que você escolheu as cartas
   show('battle'); Snd.bgm('battle'); $('#oC').innerHTML = $('#mC').innerHTML = $('#calc').innerHTML = $('#pl').innerHTML = ''; $('#skills').innerHTML = ''; $('#rd').textContent = '';
-  renderPiles(); renderMySp(false); msg(''); showCombo(null);
+  renderPiles(); renderMySp(false); msg(''); showCombo(null); updateStats(true);
   try {
     $('#ready').hidden = false; Snd.play('start'); await sleep(1500); $('#ready').hidden = true;
     while (!S.over) await round();

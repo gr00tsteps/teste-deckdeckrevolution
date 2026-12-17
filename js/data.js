@@ -66,6 +66,10 @@ const EXPTS = { marvelous: 4, perfect: 3, great: 2, good: 1, miss: 0, ok: 4, ng:
 // Bônus do EX Score pela nota da partida (tier 1-17 do tema): AAA 10x, AA 5x, A 3x, B 2x, C 1,5x, D 1x, E 0x
 const GRADE_MULT = t => (t <= 2 ? 10 : t <= 5 ? 5 : t <= 8 ? 3 : t <= 11 ? 2 : t <= 14 ? 1.5 : t <= 16 ? 1 : 0);
 const GRADE_LETTER = t => (t <= 2 ? 'AAA' : t <= 5 ? 'AA' : t <= 8 ? 'A' : t <= 11 ? 'B' : t <= 14 ? 'C' : t <= 16 ? 'D' : 'E');
+// Groove Radar do deck (tela de seleção). Cores seguem as skills; TRICKS fica fora do radar (caveiras).
+const RADAR_ORDER = [0, 2, 4, 3, 1];   // índices de SK: STREAM (topo) → CHAOS → FREEZE → AIR → VOLTAGE, sentido horário (padrão DDR)
+const TRICKS_PER_SKULL = 1;            // pontos de TRICKS por caveira (máx. 10 caveiras)
+const SK_COLOR = ['#ff7a00', '#ffd400', '#ff2bd6', '#00c8ff', '#5dff7a', '#b27bff'];
 const SPEC_KEYS = Object.keys(SPECIALS);
 const img = id => 'assets/cards/' + (id >= 1000 ? 'n' + (id - 1000) : String(id).padStart(2, '0')) + '.webp';
 const VERSO = 'assets/cards/verso.webp';
