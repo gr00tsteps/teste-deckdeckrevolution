@@ -2,10 +2,10 @@
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const other = k => (k === 'P' ? 'B' : 'P');
 const song = c => SONG_BY_ID[c.id];
-const mkSide = (songs, specs) => ({ deck: shuffle(songs.map(id => ({ id, v: [...SONG_BY_ID[id].s] }))), mine: 0, grave: [], specials: [...specs], used: [], cur: null, extra: null });
+const mkSide = (songs, specs, ordered) => ({ deck: ((d) => (ordered ? d : shuffle(d)))(songs.map(id => ({ id, v: [...SONG_BY_ID[id].s] }))), mine: 0, grave: [], specials: [...specs], used: [], cur: null, extra: null });
 
 const Eng = {
-  newGame(pS, pE, bS, bE) { return { P: mkSide(pS, pE), B: mkSide(bS, bE), attacker: 'P', round: 0, ties: 0, over: null, j: { marvelous: 0, perfect: 0, great: 0, good: 0, miss: 0, ok: 0, ng: 0 } }; },
+  newGame(pS, pE, bS, bE, orderedP) { return { P: mkSide(pS, pE, orderedP), B: mkSide(bS, bE), attacker: 'P', round: 0, ties: 0, over: null, combo: 0, maxCombo: 0, cw: 0, gw: 0, broke: false, j: { marvelous: 0, perfect: 0, great: 0, good: 0, miss: 0, ok: 0, ng: 0 } }; },
   exScore(S) { return Object.entries(S.j).reduce((a, [k, n]) => a + n * EXPTS[k], 0); },
   randomDeck() { return { songs: shuffle(SONGS.map(s => s.id)).slice(0, 12), specs: shuffle([...SPEC_KEYS]).slice(0, 5) }; },
   draw(S) { for (const k of 'PB') if (!S[k].cur) S[k].cur = S[k].deck.shift(); }, // só compra quem não tem carta ativa
@@ -25,7 +25,7 @@ const Eng = {
     const R = { sk, sp, notes: [], ids: {} }, nm = k => (k === 'P' ? 'Você' : 'Bot');
     for (const k of 'PB') if (sp[k]) { const s = S[k]; s.specials.splice(s.specials.indexOf(sp[k]), 1); s.used.push(sp[k]); R.notes.push(`${nm(k)} usou ${SPECIALS[sp[k]].n}`); }
     for (const k of 'PB') if (sp[k] === 'mine') { S[k].mine = MINE_DURATION; R.notes.push(`${nm(k)}: Shock Arrow ativo ${MINE_DURATION === Infinity ? 'até o fim da partida' : 'por ' + MINE_DURATION + ' rodadas'}`); }
-    for (const k of 'PB') if (sp[k] === 'roul') { const s = S[k]; s.deck.push(s.cur); shuffle(s.deck); s.cur = s.deck.shift(); }
+    for (const k of 'PB') if (sp[k] === 'roul') { const s = S[k]; s.cur.seen = false; s.deck.push(s.cur); shuffle(s.deck); s.cur = s.deck.shift(); }
     for (const k of 'PB') if (sp[k] === 'duo') { S[k].extra = S[k].deck.shift() || null; if (!S[k].extra) R.notes.push(`${nm(k)}: deck sem cartas para o Duo`); }
     const V = {}, E = {}, cnt = x => (sp.P === x) + (sp.B === x);
     for (const k of 'PB') { R.ids[k] = S[k].cur.id; R.ids[k + 'x'] = S[k].extra && S[k].extra.id; V[k] = [...S[k].cur.v]; E[k] = S[k].extra ? [...S[k].extra.v] : null; }
@@ -49,6 +49,9 @@ const Eng = {
       const a = song(S.P.cur), b = song(S.B.cur);
       for (const [f, n] of [['lvn', 'Level'], ['cb', 'Max Combo'], ['bpm', 'BPM']]) if (a[f] !== b[f]) {
         R.w = a[f] > b[f] ? 'P' : 'B'; R.tb = `${n} (${a[f]} × ${b[f]})`; R.notes.push(`Empate em ${SK[sk]}: desempate por ${R.tb}`); break; } }
+    // Sobrevida (Zero), permanente: toda skill zerada da carta ativa ganha +2 (antes dos demais efeitos permanentes)
+    for (const k of 'PB') if (sp[k] === 'surv') { const c = S[k].cur; let n = 0; c.v.forEach((x, i) => { if (x === 0) { c.v[i] = 2; n++; } });
+      R.notes.push(`Sobrevida: ${n} skill(s) zerada(s) ganham +2 permanente (${nm(k)})`); }
     // efeitos permanentes dos especiais (Boost, Brakes, Jump Off, Freeze Off, Waves): gravados na carta ativa, antes do dano da rodada
     for (const k of 'PB') { const x = PERM[sp[k]]; if (!x) continue; const c = x[1] > 0 ? S[k].cur : S[other(k)].cur;
       c.v[x[0]] = Math.max(0, c.v[x[0]] + x[1]); R.notes.push(`${SPECIALS[sp[k]].n}: ${SK[x[0]]} ${x[1] > 0 ? '+' : '−'}${Math.abs(x[1])} permanente (${x[1] > 0 ? nm(k) : nm(other(k))})`); }
@@ -57,10 +60,11 @@ const Eng = {
     if (R.w) { const w = R.w, l = other(w);
       S[l].grave.push(S[l].cur); S[l].cur = null;
       S[w].cur.v[sk] = Math.max(0, S[w].cur.v[sk] - R.t[l]);
+      S[w].cur.seen = true; // a vencedora foi revelada nesta rodada e continua ativa
       S.attacker = w; S.ties = 0;
     } else { for (const k of 'PB') { S[k].grave.push(S[k].cur); S[k].cur = null; } R.notes.push('Empate técnico: as duas cartas vão ao cemitério'); }
     for (const k of 'PB') { const x = S[k].extra; S[k].extra = null; // 2ª carta do Duo: vira a ativa se a principal caiu; senão volta ao topo do deck
-      if (x) { if (!S[k].cur) S[k].cur = x; else S[k].deck.unshift(x); } }
+      if (x) { if (!S[k].cur) { S[k].cur = x; x.seen = false; /* nunca foi revelada */ } else S[k].deck.unshift(x); } }
     for (const k of 'PB') if (S[k].mine > 0) S[k].mine--;
     const dead = k => !S[k].cur && !S[k].deck.length;
     if (dead('P') || dead('B')) S.over = dead('P') && dead('B') ? 'D' : dead('P') ? 'B' : 'P';
@@ -69,6 +73,11 @@ const Eng = {
     const d = Math.abs(R.t.P - R.t.B);
     R.judge = { step: R.w !== 'P' ? 'miss' : R.tb ? 'good' : d >= 5 ? 'marvelous' : d >= 2 ? 'perfect' : 'great', hold: sk === 4 ? (R.w === 'P' ? 'ok' : 'ng') : null };
     S.j[R.judge.step]++; if (R.judge.hold) S.j[R.judge.hold]++;
+    // combo (estilo DDR): sobe a cada rodada vencida (Marvelous..Good) e quebra no Miss. Cor = pior julgamento da sequência atual (0 marv, 1 perf, 2 great, 3 good)
+    const rk = { marvelous: 0, perfect: 1, great: 2, good: 3 }[R.judge.step];
+    if (rk === undefined) { S.combo = 0; S.cw = 0; S.broke = true; }
+    else { S.combo++; S.cw = Math.max(S.cw, rk); S.gw = Math.max(S.gw, rk); S.maxCombo = Math.max(S.maxCombo, S.combo); }
+    R.combo = { n: S.combo, tier: S.cw };
     return R;
   },
 };

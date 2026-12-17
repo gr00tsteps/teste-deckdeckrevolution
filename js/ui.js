@@ -83,15 +83,7 @@ function enter() {
 if (TOUCH) $('#prompt').textContent = 'TOQUE PARA COMEÇAR';
 document.addEventListener('click', enter); document.addEventListener('keydown', enter); // 'click' (e não pointerdown): o toque que abre o menu não atinge o botão que aparece embaixo
 $('#go').onclick = () => { Snd.play('screen'); Snd.bgm('build'); show('build'); refresh(); };
-$('#how').onclick = () => modal(`<h2>Como jogar</h2><ul>
-  <li>Monte um deck de <b>12 músicas</b> e <b>5 especiais</b> e enfrente o Bot.</li>
-  <li>Quem ataca escolhe uma skill (STREAM, VOLTAGE, CHAOS, AIR, FREEZE ou TRICKS). O maior valor vence; a carta perdedora vai ao <b>cemitério</b>.</li>
-  <li>A vencedora perde, nessa skill, o valor da carta adversária e <b>continua ativa</b> até ser derrotada. Só quem perdeu compra uma nova carta.</li>
-  <li>Antes da revelação, cada lado pode usar <b>1 especial</b>.</li>
-  <li>Empate na skill: desempate por <b>Level</b>, depois <b>Max Combo</b>, depois <b>BPM</b>. Empate técnico: as duas cartas vão ao cemitério.</li>
-  <li>Especiais Boost, Brakes, Jump Off, Freeze Off e Waves têm efeito <b>permanente</b> na carta.</li>
-  <li>Cada rodada gera um <b>julgamento</b> (Marvelous, Perfect, Great, Good, Miss; em rodadas de FREEZE também O.K./N.G.) que soma o <b>EX Score</b> da partida.</li>
-  <li>Vence quem mandar as 12 músicas do rival ao cemitério.</li></ul>`, [['Entendi', true, 'big']]);
+$('#how').onclick = () => startTutorial(); // "Como jogar" abre o tutorial interativo (js/tutorial.js)
 
 /* ---------- deck builder ---------- */
 const pick = { s: new Set(), e: new Set() };
@@ -109,11 +101,13 @@ function tile(id, t, key) {
   return d;
 }
 function refresh() {
-  document.querySelectorAll('#build .card').forEach(c => c.classList.toggle('sel', pick[c.dataset.t].has(c.dataset.t === 's' ? +c.dataset.k : c.dataset.k)));
+  document.querySelectorAll('#build .card').forEach(c => { // numera as cartas escolhidas na ordem de escolha (= ordem de compra na partida)
+    const set = pick[c.dataset.t], key = c.dataset.t === 's' ? +c.dataset.k : c.dataset.k, has = set.has(key);
+    c.classList.toggle('sel', has); if (has) c.dataset.n = [...set].indexOf(key) + 1; else delete c.dataset.n; });
   $('#tS').textContent = `Músicas ${pick.s.size}/12`; $('#tE').textContent = `Especiais ${pick.e.size}/5`;
   $('#tS').classList.toggle('ok', pick.s.size === 12); $('#tE').classList.toggle('ok', pick.e.size === 5);
   const ok = pick.s.size === 12 && pick.e.size === 5; $('#play').disabled = !ok;
-  $('#hint').textContent = ok ? 'Deck completo! Clique em "Jogar vs Bot".' : `Escolha 12 músicas e 5 especiais. ${TOUCH ? 'Toque na lupa 🔍 para ampliar uma carta.' : 'Passe o mouse sobre uma carta para ampliar.'}`;
+  $('#hint').textContent = ok ? 'Deck completo! As cartas virão na ordem numerada. Clique em "Jogar vs Bot".' : `Escolha 12 músicas e 5 especiais — a ordem em que você escolhe é a ordem em que serão compradas. ${TOUCH ? 'Toque na lupa 🔍 para ampliar uma carta.' : 'Passe o mouse sobre uma carta para ampliar.'}`;
 }
 $('#gS').append(...SONGS.slice().sort((a, b) => a.lvn - b.lvn || a.n.localeCompare(b.n)).map(s => tile(s.id, 's', s.id)));
 $('#gE').append(...SPEC_KEYS.map(k => tile(SPECIALS[k].id, 'e', k)));
@@ -185,6 +179,13 @@ function pickSpecial(canBack, sk) {
     ok.onclick = () => end(selSp); un.onclick = () => end('back');
   });
 }
+const CT = ['marv', 'perf', 'great', 'good']; // cor do combo: Marvelous / Perfect (amarelo) / Great (verde) / Good (azul)
+function showCombo(c, el = $('#combo')) {
+  if (!c || c.n < 2) { el.hidden = true; return; }
+  el.hidden = false; el.querySelector('.cn').innerHTML = String(c.n).split('').map(d => `<img src="assets/ui/combo/${CT[c.tier]}_${d}.png" alt="${d}">`).join('');
+  el.querySelector('.cl').src = `assets/ui/combo/label_${c.tier}.png`;
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+}
 function judge(R) {
   const { step, hold } = R.judge, el = $('#judge'); el.classList.remove('go');
   el.innerHTML = `<img src="assets/ui/judge/${step}.png" alt="">` + (hold ? `<img class="hold" src="assets/ui/judge/${hold}.png" alt="">` : '');
@@ -192,7 +193,8 @@ function judge(R) {
 }
 
 async function round() {
-  S.round++; const kp = !!S.P.cur, kb = !!S.B.cur; Eng.draw(S); selSp = null; // kp/kb: carta vencedora que continua ativa
+  S.round++; const kp = !!S.P.cur, kb = !!(S.B.cur && S.B.cur.seen); Eng.draw(S); selSp = null; // kp/kb: carta vencedora que continua ativa e já revelada (a 2ª carta do Duo do Bot fica oculta até a revelação)
+  zoom.src = VERSO; // o preview não pode manter a imagem de uma carta de rodada anterior
   if (TOUCH) window.scrollTo({ top: 0, behavior: 'smooth' });
   $('#rd').textContent = `ROUND ${S.round}`; $('#pl').innerHTML = ''; $('#calc').innerHTML = ''; $('#ok').hidden = true; $('#undo').hidden = true;
   const oC = $('#oC'), mC = $('#mC'); oC.innerHTML = mC.innerHTML = ''; oC.className = mC.className = 'slot';
@@ -223,6 +225,7 @@ async function round() {
     const l = document.createElement('small'); l.textContent = nm(k); c.append(l); Snd.play(R.sp[k] === 'mine' ? 'shock' : 'special'); await sleep(550);
   }
   if (R.ids.P !== myId) { mc.classList.remove('up'); await sleep(450); mc.querySelector('.fr').src = img(R.ids.P); mc.dataset.id = R.ids.P; mc.classList.add('up'); Snd.play('flip'); await sleep(650); }
+  if (oc.classList.contains('up') && +oc.dataset.id !== R.ids.B) { oc.classList.remove('up'); await sleep(450); } // Segunda Chance do Bot: a carta antiga some e a nova é virada
   oc.querySelector('.fr').src = img(R.ids.B); oc.dataset.id = R.ids.B;
   if (!oc.classList.contains('up')) { oc.classList.add('up'); Snd.play('flip'); await sleep(800); }
 
@@ -230,7 +233,7 @@ async function round() {
   const cls = R.w === 'P' ? 'w' : R.w === 'B' ? 'l' : 't';
   $('#calc').innerHTML = `<div class="vs"><span>${SK[sk]}</span><b class="${R.w === 'B' ? 'lose' : 'win'}">${R.t.P}</b> × <b class="${R.w === 'P' ? 'lose' : 'win'}">${R.t.B}</b></div>` +
     `<ul>${R.notes.map(n => `<li>${n}</li>`).join('')}</ul><div class="res ${cls}">${R.w === 'P' ? 'VOCÊ VENCEU!' : R.w === 'B' ? 'BOT VENCEU' : 'EMPATE TÉCNICO'}${R.tb ? '<small> (desempate)</small>' : ''}</div>`;
-  judge(R); Snd.play(R.w === 'P' ? 'win' : R.w === 'B' ? 'lose' : 'tie');
+  judge(R); showCombo(R.combo); Snd.play(R.w === 'P' ? 'win' : R.w === 'B' ? 'lose' : 'tie');
   const [wc, lc] = R.w === 'P' ? [mC, oC] : R.w === 'B' ? [oC, mC] : [null, null];
   if (wc) { wc.classList.add('win'); lc.classList.add(lc === oC ? 'dieUp' : 'dieDn'); } else { oC.classList.add('dieUp'); mC.classList.add('dieDn'); }
   await sleep(1000); renderPiles();
@@ -242,9 +245,9 @@ async function round() {
 async function startBattle(sameBot) {
   abortGame(); playing = true;
   botDeck = sameBot && botDeck ? botDeck : Eng.randomDeck(); const b = botDeck;
-  S = Eng.newGame([...pick.s], [...pick.e], b.songs, b.specs);
+  S = Eng.newGame([...pick.s], [...pick.e], b.songs, b.specs, true); // true: seu deck segue a ordem em que você escolheu as cartas
   show('battle'); Snd.bgm('battle'); $('#oC').innerHTML = $('#mC').innerHTML = $('#calc').innerHTML = $('#pl').innerHTML = ''; $('#skills').innerHTML = ''; $('#rd').textContent = '';
-  renderPiles(); renderMySp(false); msg('');
+  renderPiles(); renderMySp(false); msg(''); showCombo(null);
   try {
     $('#ready').hidden = false; Snd.play('start'); await sleep(1500); $('#ready').hidden = true;
     while (!S.over) await round();
@@ -265,16 +268,22 @@ function countUp(el, to, ms) {
 }
 async function results(r) {
   const tier = gradeTier(r), stars = tier <= 8 ? 3 : tier <= 11 ? 2 : tier <= 14 ? 1 : 0;
+  const mult = GRADE_MULT(tier), base = Eng.exScore(S), fin = Math.round(base * mult), fc = r === 'P' && !S.broke; // Full Combo: vitória sem perder nenhuma carta (nenhum Miss)
   $('#banner').src = `assets/ui/banner/stage_${r === 'B' ? 'failed' : 'cleared'}.png`; $('#banner').style.opacity = r === 'D' ? .75 : 1;
   $('#gradeImg').src = `assets/ui/grades/${String(tier).padStart(2, '0')}.png`; $('#starsOn').style.setProperty('--st', stars / 3 * 100 + '%');
-  const rows = [['Rodadas', S.round], ['Suas cartas restantes', `${alive('P')}/${DECK}`], ['Cartas do Bot derrotadas', `${S.B.grave.length}/${DECK}`], ['Especiais usados', `${S.P.used.length}/5`]];
-  $('#stats').innerHTML = rows.map(([a, b], i) => `<div class="row" style="animation-delay:${1.2 + i * .25}s"><span>${a}</span><b>${b}</b></div>`).join('') +
-    `<div class="jlist">${['marvelous', 'perfect', 'great', 'good', 'miss', 'ok', 'ng'].map((k, i) => `<div class="jr" style="animation-delay:${2.2 + i * .15}s"><img src="assets/ui/judge/${k}.png" alt="${k}"><b>${S.j[k]}</b></div>`).join('')}</div>` +
-    `<div class="ex" style="animation-delay:3.4s"><span>EX SCORE</span><b id="exv">0</b></div>`;
+  $('#fc').hidden = !fc; if (fc) $('#fc').src = `assets/ui/combo/fc_${S.gw}.png`; // 0 Marvelous FC · 1 Perfect FC · 2 Great FC · 3 Full Combo
+  const rows = [['Rodadas', S.round], ['Max Combo', S.maxCombo], ['Suas cartas restantes', `${alive('P')}/${DECK}`], ['Cartas do Bot derrotadas', `${S.B.grave.length}/${DECK}`], ['Especiais usados', `${S.P.used.length}/5`]];
+  $('#stats').innerHTML = rows.map(([a, b], i) => `<div class="row" style="animation-delay:${1.2 + i * .2}s"><span>${a}</span><b>${b}</b></div>`).join('') +
+    `<div class="jlist">${['marvelous', 'perfect', 'great', 'good', 'miss', 'ok', 'ng'].map((k, i) => `<div class="jr" style="animation-delay:${2.3 + i * .12}s"><img src="assets/ui/judge/${k}.png" alt="${k}"><b>${S.j[k]}</b></div>`).join('')}</div>` +
+    `<div class="ex sm" style="animation-delay:3.4s"><span>EX SCORE</span><b id="exb">0</b></div>` +
+    `<div class="ex bonus" style="animation-delay:4.4s"><span>BÔNUS DA NOTA (${GRADE_LETTER(tier)})</span><b>×${String(mult).replace('.', ',')}</b></div>` +
+    `<div class="ex" style="animation-delay:5.2s"><span>EX SCORE FINAL</span><b id="exv">0</b></div>`;
   show('end'); Snd.stop(); Snd.play(r === 'P' ? 'cleared' : r === 'B' ? 'gameover' : 'draw');
-  if (r === 'P' && alive('P') === DECK) Snd.play('fullcombo');
+  if (fc) Snd.play('fullcombo');
   await sleep(900); Snd.play('resultin'); await sleep(600); Snd.play('score'); await sleep(1900);
-  Snd.play('score'); countUp($('#exv'), Eng.exScore(S), 1200); await sleep(1800); Snd.bgm('results');
+  Snd.play('score'); countUp($('#exb'), base, 900); await sleep(1000);
+  Snd.play('select'); await sleep(800);
+  Snd.play('score'); countUp($('#exv'), fin, 1200); await sleep(1800); Snd.bgm('results');
 }
 $('#again').onclick = () => startBattle();
 $('#chg').onclick = () => { abortGame(); Snd.bgm('build'); show('build'); };
@@ -283,7 +292,7 @@ $('#mn').onclick = () => goMenu(true);
 /* ---------- Menu / Reiniciar ---------- */
 async function goMenu(force) {
   if (!force && playing && !(await ask('Voltar ao menu inicial? A partida atual será perdida.'))) return;
-  abortGame(); playing = false; show('menu'); Snd.bgm('menu');
+  abortGame(); tStop(); playing = false; show('menu'); Snd.bgm('menu');
 }
 $('#bH').onclick = () => goMenu(!playing);
 $('#bR').onclick = async () => { if (await ask('Reiniciar a partida? O progresso atual será perdido (mesmo deck, mesmos decks do Bot).')) startBattle(true); };

@@ -50,7 +50,7 @@ const SPECIALS = {
   mine:  { id: 20, n: 'Shock Arrow', d: 'EFEITO DURADOURO (resto da partida): a cada rodada, suas músicas com Shock Arrows (⚡) ganham +1 em todas as skills e a música do adversário com AIR = 0 perde 2 pontos na maior skill.' },
   rev:   { id: 21, n: 'Revés', d: 'Inverte as suas skills com as da carta do adversário nesta rodada.' },
   duo:   { id: 22, n: 'Fantastic Duo', d: 'Compra a próxima carta do deck e soma a skill da rodada. Os pontos dessa skill na 2ª carta são zerados; ela não vai ao cemitério.' },
-  surv:  { id: 23, n: 'Sobrevida', d: '+2 pontos para qualquer skill com valor igual a zero.' },
+  surv:  { id: 23, n: 'Sobrevida', d: 'Todas as skills com valor zero da sua carta ativa ganham +2 pontos, de forma PERMANENTE.' },
   roul:  { id: 24, n: 'Segunda Chance', d: 'O adversário embaralha o seu baralho e você compra uma nova carta para esta rodada.' },
   slow:  { id: 25, n: 'Slow Down', d: 'Diminui em até 3 pontos, de forma PERMANENTE, a skill VOLTAGE da carta ativa do oponente.' },
   nerf:  { id: 26, n: 'Nerfando', d: 'Corta pela metade CHAOS, STREAM e VOLTAGE de TODAS as cartas, exceto níveis Beginner e Basic.' },
@@ -63,6 +63,9 @@ const SPECIALS = {
 const PERM = { slow: [1, -3], speed: [2, -3], nojump: [3, -3], thaw: [4, -3], worm: [5, 3] };
 // EX Score: pontos por julgamento (OK = acerto do hold na skill FREEZE; NG = hold perdido)
 const EXPTS = { marvelous: 4, perfect: 3, great: 2, good: 1, miss: 0, ok: 4, ng: 0 };
+// Bônus do EX Score pela nota da partida (tier 1-17 do tema): AAA 10x, AA 5x, A 3x, B 2x, C 1,5x, D 1x, E 0x
+const GRADE_MULT = t => (t <= 2 ? 10 : t <= 5 ? 5 : t <= 8 ? 3 : t <= 11 ? 2 : t <= 14 ? 1.5 : t <= 16 ? 1 : 0);
+const GRADE_LETTER = t => (t <= 2 ? 'AAA' : t <= 5 ? 'AA' : t <= 8 ? 'A' : t <= 11 ? 'B' : t <= 14 ? 'C' : t <= 16 ? 'D' : 'E');
 const SPEC_KEYS = Object.keys(SPECIALS);
 const img = id => 'assets/cards/' + (id >= 1000 ? 'n' + (id - 1000) : String(id).padStart(2, '0')) + '.webp';
 const VERSO = 'assets/cards/verso.webp';
