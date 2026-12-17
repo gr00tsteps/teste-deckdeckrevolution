@@ -79,7 +79,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 .fr{transform:rotateY(180deg)}.up .in{transform:rotateY(180deg)}
 .grid .card{transition:.15s}.grid .card:not(.sel){opacity:.55}@media(hover:hover){.grid .card:hover{transform:translateY(-4px) scale(1.03);opacity:1;z-index:2}}
 .card.sel{filter:drop-shadow(0 0 10px var(--mint));opacity:1}
-.grid .card.sel::after{content:"✔";position:absolute;top:4px;right:6px;background:var(--mint);color:#000;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px}
+.grid .card.sel::after{content:attr(data-n);position:absolute;top:4px;right:6px;background:var(--mint);color:#000;border:2px solid #000;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font:400 13px var(--head)}
 #zoom{position:fixed;left:14px;top:76px;width:min(310px,calc((100vh - 110px)*.707));z-index:5;pointer-events:none;border-radius:14px;border:4px solid #000;box-shadow:0 6px 0 #0007,0 0 30px #0008}
 @media(min-width:1000px){body.build main,body.battle main{margin-left:352px;margin-right:16px;max-width:none}}
 @media(max-width:999px){#zoom{display:none}}
@@ -280,3 +280,60 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 @media(max-width:700px) and (orientation:portrait){#mSp .card.sm{width:clamp(34px,11.2vw,46px)}.sprow{flex-wrap:nowrap}}
 #mHud{scroll-margin-bottom:96px}
 .dieUp,.dieDn{pointer-events:none}
+
+/* ---- lados: quem é o jogador e quem é o Bot ---- */
+#oC,.sBot{--side:#ff5470}#mC,.sMe{--side:var(--mint)}
+.slot{border-radius:6%;box-shadow:0 0 0 3px var(--side)}
+.slot::before{position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:4;padding:2px 14px;border-radius:12px;border:2px solid #000;font:400 12px/1.2 var(--head);font-style:italic;background:var(--side);color:#fff;text-shadow:1px 1px 0 #000}
+#oC::before,.sBot::before{content:"BOT"}#mC::before,.sMe::before{content:"VOCÊ";color:var(--ink);text-shadow:none}
+#arena{padding-top:26px}
+#oHud .who{color:#ff5470}#oHud{box-shadow:0 5px 0 #0007,inset 0 0 0 3px #ff547066}#mHud{box-shadow:0 5px 0 #0007,inset 0 0 0 3px #00ffba55}
+/* ---- combo ---- */
+.combo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin:2px 0 4px}
+.combo .cn{display:flex;align-items:center}.combo .cn img{height:46px;width:auto;margin:0 -3px;filter:drop-shadow(2px 2px 0 #0008)}
+.combo .cl{height:30px;width:auto;filter:drop-shadow(2px 2px 0 #0008)}
+.combo.pulse{animation:cb .35s}
+@keyframes cb{from{transform:scale(1.5);opacity:.4}}
+/* ---- resultados: EX Score, bônus e Full Combo ---- */
+.ex.sm{background:#0009;color:#fff;font-size:15px;padding:6px 16px;margin-top:8px}
+.ex.bonus{background:var(--y);color:#000;font-size:15px;padding:6px 16px;margin-top:6px}
+.ex.sm b{color:var(--mint)}
+.row{padding:5px 14px;margin:4px 0}
+.fc{display:block;width:min(360px,80%);margin:8px auto 0;animation:gr .7s 2s backwards}
+@media(max-width:700px){#arena{padding-top:24px}.combo{min-height:36px;margin:0}.combo .cn img{height:32px}.combo .cl{height:22px}.fc{width:88%}}
+@media(max-height:520px) and (orientation:landscape){#arena{padding-top:22px}.combo{min-height:34px}.combo .cn img{height:30px}.combo .cl{height:20px}.fc{width:240px}}
+/* ================= TUTORIAL ================= */
+#tutorial{display:flex;flex-direction:column;gap:10px;max-width:1100px;margin:0 auto}
+.tguide{display:flex;gap:14px;align-items:center;padding:12px 18px}
+.tav{width:58px;flex:none;animation:float 3s ease-in-out infinite}
+.ttx h3{margin:0 0 4px;font:400 21px var(--head);font-style:italic;color:var(--mint);text-shadow:2px 2px 0 #000}
+#tp{font-size:15px;line-height:1.45}#tp b{color:var(--y)}
+.tstage{padding:12px;min-height:200px}
+#tarena{display:flex;justify-content:center;align-items:center;gap:clamp(8px,4vw,50px);padding-top:24px}
+#tmid{flex:0 1 270px;text-align:center;min-width:120px}
+.rdl{font:400 20px var(--head);font-style:italic;color:var(--mint);text-shadow:2px 2px 0 #000}
+#tinfo .card{width:54px;margin:4px auto 14px;cursor:default}
+#tskills{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+#thand{justify-content:center;margin:12px 0 0;flex-direction:column;gap:4px;align-items:center}
+#thand .card.sm{width:68px}.tl{font-size:12px;color:#ddd;max-width:420px;text-align:center}
+#tact{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hl{animation:hl 1s infinite}@keyframes hl{50%{box-shadow:0 0 0 4px var(--y),0 0 18px var(--y)}}
+.tnav{position:sticky;bottom:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px}
+#tdots{font:400 14px var(--head);font-style:italic;color:#ddd}
+.tdecks{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;padding:16px 0}
+.tdk{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.tpiles{display:flex;gap:26px}.tdk .gauge{margin-right:50px}
+.jrow{display:flex;gap:14px;align-items:center;padding:6px 14px;background:#0007;border-left:6px solid var(--mint);margin:5px 0;border-radius:6px;font-size:14px}
+.jrow img{height:24px;width:120px;object-fit:contain;object-position:left}
+.tcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;text-align:center}.tcs small{color:#ddd}
+.ttips{list-style:none;padding:0;margin:0}.ttips li{padding:9px 14px;background:#0007;border-left:6px solid var(--y);margin:6px 0;border-radius:6px;font-size:14px}
+.ttips b{color:var(--mint)}
+@media(max-width:700px){
+  .tguide{padding:10px 12px;gap:10px}.tav{width:38px}.ttx h3{font-size:16px}#tp{font-size:13px}
+  #tarena{flex-wrap:wrap;gap:6px}#toC{order:1}#tmC{order:2}#tmid{order:3;flex-basis:100%}
+  #tskills{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#tskills .sk{min-width:0;padding:6px 2px}
+  .jrow{flex-direction:column;align-items:flex-start;gap:4px}.tdecks{gap:14px}
+}
+@media(max-height:520px) and (orientation:landscape){.tguide{padding:6px 10px}.tav{width:34px}.ttx h3{font-size:15px}#tp{font-size:12px}.tstage{padding:8px}.tnav{padding:5px 10px}}
+.tnav button{white-space:nowrap}
+@media(max-width:700px){.tnav button{padding:12px 10px;font-size:12px}.tnav{padding:8px 10px}}
