@@ -92,3 +92,6 @@ Na tela de jogo cada HUD tem uma foto redonda embaixo do nome (Bot = robô azul,
 
 ## Groove Radar na batalha
 Cada lado (Bot e Você) tem um Groove Radar compacto junto da sua carta ativa: soma, em tempo real, STREAM/VOLTAGE/CHAOS/AIR/FREEZE das cartas **ainda vivas** (baralho + carta ativa + 2ª carta do Duo), já com os buffs/nerfs permanentes; TRICKS aparece em barra de caveiras (1 por faixa de 10). O contorno externo é o mesmo "deck perfeito" da montagem, então o radar encolhe conforme as cartas vão ao cemitério. PC: radar ao lado da carta. Tablet/celular em paisagem: abaixo da carta (no celular a arena ocupa toda a coluna esquerda e a mensagem desce para o rodapé). Código: `mkRadar` / `updateGameRadars` em `ui.js`.
+
+### Tutorial no celular em paisagem
+O "Como jogar" usa duas colunas: cena (cartas, ROUND, resultado) à esquerda; texto do passo, skills, mão de especiais e botão de ação à direita; Anterior/Próximo fixos embaixo. Passos sem cena (boas-vindas, julgamentos, dicas) usam a largura toda. Testado de 568×320 a 844×390, sem rolagem da página.
