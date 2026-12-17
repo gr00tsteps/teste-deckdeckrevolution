@@ -70,7 +70,7 @@
 
     <div id="arena" class="panel">
       <div id="oC" class="slot"></div>
-      <div id="mid"><div id="rd"></div><div id="pl"></div><div id="calc"></div></div>
+      <div id="mid"><div id="rd"></div><div id="combo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div><div id="pl"></div><div id="calc"></div></div>
       <div id="mC" class="slot"></div>
     </div>
     <div id="msg"></div>
@@ -86,12 +86,25 @@
     </div>
   </section>
 
+  <section id="tutorial" class="scr" hidden>
+    <div class="tguide panel"><img class="tav" src="assets/ui/bg/rocket.png" alt=""><div class="ttx"><h3 id="tt"></h3><div id="tp"></div></div></div>
+    <div class="tstage panel">
+      <div id="tarena" hidden>
+        <div id="toC" class="slot sBot"></div>
+        <div id="tmid"><div id="tinfo"></div><div id="tcombo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div></div>
+        <div id="tmC" class="slot sMe"></div>
+      </div>
+      <div id="tskills" hidden></div><div id="thand" class="sprow" hidden></div><div id="tfree" hidden></div><div id="tact" hidden></div>
+    </div>
+    <nav class="tnav panel"><button id="tprev">◀ Anterior</button><span id="tdots"></span><button id="tnext" class="big">Próximo ▶</button></nav>
+  </section>
+
   <section id="end" class="scr" hidden>
     <img class="rtitle" src="assets/ui/banner/results.png" alt="Results">
     <div class="rbox panel">
       <img id="banner" alt="">
       <div class="rmain">
-        <div class="rgrade"><img id="gradeImg" alt=""><div id="stars"><img src="assets/ui/banner/stars_off.png" alt=""><img id="starsOn" src="assets/ui/banner/stars_on.png" alt=""></div></div>
+        <div class="rgrade"><img id="gradeImg" alt=""><div id="stars"><img src="assets/ui/banner/stars_off.png" alt=""><img id="starsOn" src="assets/ui/banner/stars_on.png" alt=""></div><img id="fc" class="fc" hidden alt="Full Combo"></div>
         <div class="rstats" id="stats"></div>
       </div>
       <div class="racts"><button class="big" id="again">Revanche ▶</button><button id="chg">Trocar deck</button><button id="mn" data-snd="back">Menu</button></div>
@@ -109,5 +122,6 @@
 <script src="js/engine.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/tutorial.js"></script>
 </body>
 </html>

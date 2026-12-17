@@ -31,6 +31,7 @@ Header: ⌂ Menu, ↻ Reiniciar (com confirmação), ♪ Música, ◖)) Efeitos.
 - **Nerfando:** arredonda para baixo e afeta as duas cartas (exceto Beginner/Basic).
 - **Shock Arrow (duradouro):** vale pelo resto da partida (`MINE_DURATION` em `data.js`): suas músicas ⚡ ganham +1 em tudo e a música do rival com AIR = 0 perde 2 na maior skill, a cada rodada.
 - **Revés:** se os dois jogarem, o efeito se anula.
+- **Sobrevida (Zero) permanente:** ao ser usada, toda skill com valor 0 da sua carta ativa ganha +2 e fica assim até a carta cair.
 - **Efeitos permanentes:** Boost (−3 CHAOS), Brakes (−3 VOLTAGE), Jump Off (−3 AIR), Freeze Off (−3 FREEZE) e Waves (+3 TRICKS) ficam gravados na carta ativa (o redutor, na do oponente; Waves, na sua) até ela cair, nunca abaixo de 0. Os marcadores vermelho/verde continuam aparecendo nas rodadas seguintes. Tabela em `PERM` (`data.js`).
 - **Fantastic Duo:** soma a skill da 2ª carta e zera essa skill nela; se a principal cair, a 2ª vira a carta ativa; senão volta ao topo do deck.
 - **Segunda Chance:** sua carta atual volta ao deck, que é embaralhado, e você compra outra.
@@ -53,3 +54,17 @@ O jogo é responsivo (mesmos arquivos, sem versão separada):
 - **Celular deitado (altura ≤ 520 px):** batalha em duas colunas (cartas à esquerda; barras ENERGY, skills e especiais à direita); botões do menu lado a lado.
 - **Toque:** sem efeitos de hover/som de hover, "TOQUE PARA COMEÇAR", alvos de toque ≥ 44 px, `100dvh` e áreas seguras (notch) respeitadas.
 - Testado em 390×844, 844×390, 360×640 e 768×1024 (sem rolagem horizontal).
+
+## Combo, Full Combo e bônus de nota
+- **Lados:** as cartas em jogo trazem a etiqueta **BOT** (vermelho) ou **VOCÊ** (verde-menta) com moldura da mesma cor, e as barras de status seguem o mesmo código de cores.
+- **Combo (estilo DDR):** sobe a cada rodada vencida (Marvelous, Perfect, Great ou Good) e zera em um Miss (derrota ou empate técnico). Aparece a partir de 2, com os números e o rótulo COMBO!!! do tema. A cor segue o pior julgamento da sequência atual: Marvelous (branco/rosa) → primeiro Perfect amarelo → primeiro Great verde → primeiro Good azul; ao quebrar, a nova sequência recomeça na cor de Marvelous.
+- **Full Combo:** vitória sem perder nenhuma carta (nenhum Miss). O banner mostra o pior julgamento da partida: Marvelous Fullcombo, Perfect Fullcombo, Great Fullcombo ou Fullcombo (Good). A tela de resultados também mostra o **Max Combo**.
+- **EX Score final:** EX Score × multiplicador da nota (`GRADE_MULT` em `data.js`): AAA ×10 (AAA e AAA-), AA ×5, A ×3, B ×2, C ×1,5, D ×1, E ×0 (os sinais + e − de cada letra contam como a mesma letra).
+
+## Correção: cartas do Bot reveladas antes da hora
+- **Causa:** a interface mostrava virada para cima qualquer carta ativa do Bot que sobrava de uma rodada. Isso vale para a carta vencedora (já revelada), mas não para a **2ª carta do Fantastic Duo**: quando a carta principal do Bot caía, a 2ª virava a ativa e aparecia aberta já no início da rodada seguinte, antes de você escolher a skill.
+- **Correção:** o motor marca `seen` apenas nas cartas realmente reveladas (vencedoras). A 2ª carta do Duo promovida (e a carta comprada via Segunda Chance) fica oculta até a fase de revelação. Também: o preview lateral é limpo a cada rodada, e a troca de carta por Segunda Chance do Bot agora é virada com animação.
+
+## Ordem do deck e tutorial
+- **Ordem de escolha:** o seu deck não é embaralhado: a 1ª música escolhida é a 1ª carta da partida, e assim por diante (a mão de especiais também segue a ordem). No deck builder as cartas escolhidas ganham um número com essa ordem. O deck do Bot continua embaralhado; "Aleatório" sorteia a ordem; Revanche e Reiniciar mantêm a sua ordem. (A Segunda Chance continua embaralhando o deck, como diz a carta.)
+- **Tutorial ("Como jogar")** – `js/tutorial.js`, 12 passos com as cartas Firestorm, Kyoufuu all back e Reverse Mode. Usa o motor real (`Eng.resolve`), então os números são os da regra: objetivo e barra ENERGY, anatomia da carta, escolher a skill (ação obrigatória), especiais, revelação e dano permanente, julgamentos e combo, o Bot atacando, usar o Reverse Mode (ação obrigatória), dicas finais. Funciona em PC e celular; ◀ Anterior / Próximo ▶ e o botão Menu saem a qualquer momento.
