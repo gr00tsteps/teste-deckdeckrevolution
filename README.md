@@ -76,7 +76,7 @@ O jogo é responsivo (mesmos arquivos, sem versão separada):
 
 ## Groove Radar do deck (seleção de cartas)
 - **PC:** painel fixo no canto inferior esquerdo, abaixo do preview. Soma, em tempo real, STREAM, VOLTAGE, CHAOS, AIR e FREEZE das músicas escolhidas e desenha o pentágono no padrão DDR (STREAM no topo, depois CHAOS, FREEZE, AIR e VOLTAGE no sentido horário; cor #02f5b2 do tema). Cada rótulo mostra o valor somado; o contorno externo (100%) é o "deck perfeito" (as 12 melhores cartas do catálogo naquela skill — `RAD_MAX` em `ui.js`, recalculado se o catálogo mudar).
-- **TRICKS** fica fora do radar: rótulo + total à direita e 10 caveiras (a caveira enviada, convertida para branco/transparente em `assets/ui/radar/skull.png`). Regra: **1 caveira por ponto de TRICKS, até 10** (`TRICKS_PER_SKULL` em `data.js`). Obs.: com o catálogo atual o máximo possível de TRICKS é 14.
+- **TRICKS** fica fora do radar: rótulo + total à direita e 10 caveiras (a caveira enviada, convertida para branco/transparente em `assets/ui/radar/skull.png`). Regra: **uma caveira por faixa de 10 pontos** (0 = nenhuma · 1–10 = 1 · 11–20 = 2 · 21–30 = 3 …, até 10 caveiras; `TRICKS_PER_SKULL` em `data.js`).
 - **Celular / janelas estreitas:** o radar entra no painel como bloco recolhível ("Groove Radar do deck ▾"). Em PC com altura < 680 px o radar é omitido para não espremer o preview.
 
 ## Mobile em paisagem
@@ -86,3 +86,9 @@ O jogo é responsivo (mesmos arquivos, sem versão separada):
 
 ### Especiais na batalha (toque)
 Cada especial da sua mão tem uma lupa 🔍 pequena no canto: toque nela para ver a carta ampliada (toque em qualquer lugar para fechar). Tocar na carta em si continua selecionando o especial.
+
+## Fotos dos jogadores
+Na tela de jogo cada HUD tem uma foto redonda embaixo do nome (Bot = robô azul, Você = bebê astronauta), em `assets/ui/avatar/`. Os demais itens (baralho, cemitério, especiais) ficam à direita da foto, em PC, tablet e celular em paisagem.
+
+## Groove Radar na batalha
+Cada lado (Bot e Você) tem um Groove Radar compacto junto da sua carta ativa: soma, em tempo real, STREAM/VOLTAGE/CHAOS/AIR/FREEZE das cartas **ainda vivas** (baralho + carta ativa + 2ª carta do Duo), já com os buffs/nerfs permanentes; TRICKS aparece em barra de caveiras (1 por faixa de 10). O contorno externo é o mesmo "deck perfeito" da montagem, então o radar encolhe conforme as cartas vão ao cemitério. PC: radar ao lado da carta. Tablet/celular em paisagem: abaixo da carta (no celular a arena ocupa toda a coluna esquerda e a mensagem desce para o rodapé). Código: `mkRadar` / `updateGameRadars` em `ui.js`.

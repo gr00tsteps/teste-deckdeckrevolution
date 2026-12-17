@@ -112,31 +112,46 @@ const RAD_MAX = SK.map((_, i) => SONGS.map(s => s.s[i]).sort((a, b) => b - a).sl
 const radPt = (i, f) => { const a = (-90 + 72 * i) * Math.PI / 180; return [RC.x + RC.R * f * Math.cos(a), RC.y + RC.R * f * Math.sin(a)]; };
 const radPoly = fr => fr.map((f, i) => radPt(i, Math.max(f, 0.02)).map(n => n.toFixed(1)).join(',')).join(' ');
 const radLbl = [[150, 13, 62], [253, 84, 56], [240, 200, 60], [60, 200, 42], [47, 84, 70]]; // [x, y, largura] do rótulo de cada eixo (mesma ordem de RADAR_ORDER)
-let radCur = [0, 0, 0, 0, 0], radAnim = 0;
 function svgEl(t, at, txt) { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (txt != null) e.textContent = txt; return e; }
-(function buildRadar() {
-  const s = $('#rsvg'), ring = f => [0, 1, 2, 3, 4].map(i => radPt(i, f).join(',')).join(' ');
+/* Fábrica de Groove Radar: o da montagem (rótulos completos) e os da batalha (compactos: só o valor, em círculos coloridos). */
+function mkRadar(s, pfx, { fill = '#02f5b2', stroke = '#aaffe6', compact = false } = {}) {
+  const ring = f => [0, 1, 2, 3, 4].map(i => radPt(i, f).join(',')).join(' '), poly = svgEl('polygon', { id: pfx + 'poly', points: radPoly([0, 0, 0, 0, 0]), fill, 'fill-opacity': 0.72, stroke, 'stroke-width': 2, 'stroke-linejoin': 'round' });
   s.append(svgEl('defs', {}), svgEl('circle', { cx: RC.x, cy: RC.y, r: 93, fill: '#0b0b0b', stroke: '#000', 'stroke-width': 5 }), svgEl('circle', { cx: RC.x, cy: RC.y, r: 89, fill: 'none', stroke: '#6b6b6b', 'stroke-width': 2 }));
   [0.25, 0.5, 0.75].forEach(f => s.append(svgEl('polygon', { points: ring(f), fill: 'none', stroke: '#fff', 'stroke-opacity': 0.18 })));
   for (let i = 0; i < 5; i++) { const [x, y] = radPt(i, 1); s.append(svgEl('line', { x1: RC.x, y1: RC.y, x2: x, y2: y, stroke: '#fff', 'stroke-opacity': 0.55, 'stroke-dasharray': '1.5 5.5', 'stroke-width': 3 })); }
-  s.append(svgEl('polygon', { points: ring(1), fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-opacity': 0.9 }));
-  s.append(svgEl('polygon', { id: 'rpoly', points: radPoly(radCur), fill: '#02f5b2', 'fill-opacity': 0.72, stroke: '#aaffe6', 'stroke-width': 2, 'stroke-linejoin': 'round' }));
+  s.append(svgEl('polygon', { points: ring(1), fill: 'none', stroke: '#fff', 'stroke-width': 1.6, 'stroke-opacity': 0.9 }), poly);
   RADAR_ORDER.forEach((k, i) => {
-    const [x, y, w] = radLbl[i], c = SK_COLOR[k];
-    s.append(svgEl('rect', { x: x - w / 2, y: y - 9, width: w, height: 18, rx: 9, fill: '#111', stroke: c, 'stroke-width': 2.5 }), svgEl('text', { x, y: y + 4, class: 'rn', 'text-anchor': 'middle' }, SK[k]), svgEl('text', { id: 'rv' + k, x, y: y + 27, class: 'rval', 'text-anchor': 'middle' }, '0'));
+    const c = SK_COLOR[k];
+    if (compact) { const [x, y] = radPt(i, 1.3); s.append(svgEl('circle', { cx: x, cy: y, r: 21, fill: '#111', stroke: c, 'stroke-width': 5 }), svgEl('text', { id: pfx + 'v' + k, x, y: y + 9, class: 'rval cv', 'text-anchor': 'middle' }, '0')); return; }
+    const [x, y, w] = radLbl[i];
+    s.append(svgEl('rect', { x: x - w / 2, y: y - 9, width: w, height: 18, rx: 9, fill: '#111', stroke: c, 'stroke-width': 2.5 }), svgEl('text', { x, y: y + 4, class: 'rn', 'text-anchor': 'middle' }, SK[k]), svgEl('text', { id: pfx + 'v' + k, x, y: y + 27, class: 'rval', 'text-anchor': 'middle' }, '0'));
   });
-  const sk = $('#skulls'); for (let i = 0; i < 10; i++) sk.insertAdjacentHTML('beforeend', '<img src="assets/ui/radar/skull.png" alt="">');
-  $('#rtog').onclick = () => { const o = $('#radar').classList.toggle('open'); $('#rtog').setAttribute('aria-expanded', o); };
-})();
+  let cur = [0, 0, 0, 0, 0], anim = 0;
+  return { // sum = soma de cada skill (índices de SK); skulls = quantas caveiras acender
+    set(sum) {
+      const to = RADAR_ORDER.map(k => Math.min(1, sum[k] / RAD_MAX[k])), from = [...cur], t0 = performance.now(); cancelAnimationFrame(anim);
+      SK.forEach((_, k) => k !== 5 && ($('#' + pfx + 'v' + k).textContent = sum[k]));
+      const step = t => { const p = Math.min(1, (t - t0) / 350), e = 1 - (1 - p) ** 3; cur = from.map((f, i) => f + (to[i] - f) * e); poly.setAttribute('points', radPoly(cur)); if (p < 1) anim = requestAnimationFrame(step); };
+      anim = requestAnimationFrame(step);
+    } };
+}
+const skullsOn = (box, total) => { const n = Math.min(10, Math.ceil(total / TRICKS_PER_SKULL)); box.querySelectorAll('img').forEach((im, i) => im.classList.toggle('on', i < n)); };
+const fillSkulls = box => { for (let i = 0; i < 10; i++) box.insertAdjacentHTML('beforeend', '<img src="assets/ui/radar/skull.png" alt="">'); };
+const radB = mkRadar($('#rsvg'), 'r'); // montagem do deck
+fillSkulls($('#skulls')); $('#rtog').onclick = () => { const o = $('#radar').classList.toggle('open'); $('#rtog').setAttribute('aria-expanded', o); };
+const radG = { B: mkRadar($('#oRsvg'), 'o', { fill: '#ff5470', stroke: '#ffc2cc', compact: true }), P: mkRadar($('#mRsvg'), 'm', { compact: true }) }; // batalha
+fillSkulls($('#oSk')); fillSkulls($('#mSk'));
 function updateRadar() {
   const sum = SK.map((_, i) => [...pick.s].reduce((a, id) => a + SONG_BY_ID[id].s[i], 0));
-  const to = RADAR_ORDER.map(k => Math.min(1, sum[k] / RAD_MAX[k]));
-  SK.forEach((_, k) => k !== 5 && ($('#rv' + k).textContent = sum[k]));
-  $('#trv').textContent = sum[5]; const n = Math.min(10, Math.floor(sum[5] / TRICKS_PER_SKULL));
-  document.querySelectorAll('#skulls img').forEach((im, i) => im.classList.toggle('on', i < n));
-  const from = [...radCur], t0 = performance.now(); cancelAnimationFrame(radAnim);
-  const step = t => { const p = Math.min(1, (t - t0) / 350), e = 1 - (1 - p) ** 3; radCur = from.map((f, i) => f + (to[i] - f) * e); $('#rpoly').setAttribute('points', radPoly(radCur)); if (p < 1) radAnim = requestAnimationFrame(step); };
-  radAnim = requestAnimationFrame(step);
+  radB.set(sum); $('#trv').textContent = sum[5]; skullsOn($('#skulls'), sum[5]);
+}
+/* Radar da batalha: soma dos valores ATUAIS (com buffs/nerfs permanentes) das cartas que ainda estão vivas (baralho + ativa + 2ª do Duo). */
+function updateGameRadars() {
+  if (!S) return;
+  for (const [k, p, t, sk] of [['B', 'o', '#oTv', '#oSk'], ['P', 'm', '#mTv', '#mSk']]) {
+    const cards = [...S[k].deck, S[k].cur, S[k].extra].filter(Boolean), sum = SK.map((_, i) => cards.reduce((a, c) => a + (c.v[i] || 0), 0));
+    radG[k].set(sum); $(t).textContent = sum[5]; skullsOn($(sk), sum[5]);
+  }
 }
 function refresh() {
   updateRadar();
@@ -165,6 +180,7 @@ const msg = t => ($('#msg').textContent = t);
 const alive = k => S[k].deck.length + (S[k].cur ? 1 : 0) + (S[k].extra ? 1 : 0);
 
 function renderPiles() {
+  updateGameRadars();
   setPile($('#oD'), S.B.deck.length); setPile($('#oG'), S.B.grave.length);
   setPile($('#mD'), S.P.deck.length); setPile($('#mG'), S.P.grave.length);
   setGauge('#oGauge', alive('B')); setGauge('#mGauge', alive('P'));

@@ -76,7 +76,7 @@ const GRADE_MULT = t => (t <= 2 ? 10 : t <= 5 ? 5 : t <= 8 ? 3 : t <= 11 ? 2 : t
 const GRADE_LETTER = t => (t <= 2 ? 'AAA' : t <= 5 ? 'AA' : t <= 8 ? 'A' : t <= 11 ? 'B' : t <= 14 ? 'C' : t <= 16 ? 'D' : 'E');
 // Groove Radar do deck (tela de seleção). Cores seguem as skills; TRICKS fica fora do radar (caveiras).
 const RADAR_ORDER = [0, 2, 4, 3, 1];   // índices de SK: STREAM (topo) → CHAOS → FREEZE → AIR → VOLTAGE, sentido horário (padrão DDR)
-const TRICKS_PER_SKULL = 1;            // pontos de TRICKS por caveira (máx. 10 caveiras)
+const TRICKS_PER_SKULL = 10;           // pontos de TRICKS por caveira: 0 = 0 · 1–10 = 1 · 11–20 = 2 … (máx. 10 caveiras)
 const SK_COLOR = ['#ff7a00', '#ffd400', '#ff2bd6', '#00c8ff', '#5dff7a', '#b27bff'];
 const SPEC_KEYS = Object.keys(SPECIALS);
 const img = id => 'assets/cards/' + (id >= 1000 ? 'n' + (id - 1000) : String(id).padStart(2, '0')) + '.webp';

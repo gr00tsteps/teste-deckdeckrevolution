@@ -72,27 +72,39 @@
   <section id="battle" class="scr" hidden>
     <div class="hud panel" id="oHud">
       <div class="who">BOT</div>
-      <div class="gauge" id="oGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div>
+      <img class="av" src="assets/ui/avatar/bot.webp" alt="">
+      <div class="hr1"><div class="gauge" id="oGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div></div>
+      <div class="hr2">
       <div class="pw"><div id="oD" class="pile"></div><small>Deck</small></div>
       <div class="pw"><div id="oG" class="pile"></div><small>Cemitério</small></div>
       <div id="oSp" class="sprow"></div><div id="oF" class="fld"></div>
+      </div>
     </div>
 
     <div id="arena" class="panel">
-      <div id="oC" class="slot"></div>
+      <div class="side" id="oSide">
+        <div id="oC" class="slot"></div>
+        <div class="grv" id="oRad"><svg class="gsvg" id="oRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="oTv">0</b><div class="gsk" id="oSk"></div></div></div>
+      </div>
       <div id="mid"><div id="rd"></div><div class="mcore"><div id="combo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div><div id="pl"></div><div id="calc"></div></div></div>
-      <div id="mC" class="slot"></div>
+      <div class="side" id="mSide">
+        <div id="mC" class="slot"></div>
+        <div class="grv" id="mRad"><svg class="gsvg" id="mRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="mTv">0</b><div class="gsk" id="mSk"></div></div></div>
+      </div>
     </div>
     <div id="msg"></div>
     <div id="skills"></div>
 
     <div class="hud panel" id="mHud">
       <div class="who">VOCÊ</div>
-      <div class="gauge" id="mGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div>
+      <img class="av" src="assets/ui/avatar/player.webp" alt="">
+      <div class="hr1"><div class="gauge" id="mGauge"><i class="gb"></i><i class="gf"></i><img class="gfr" src="assets/ui/gauge/frame.png" alt=""><b></b></div></div>
+      <div class="hr2">
       <div class="pw"><div id="mD" class="pile"></div><small>Deck</small></div>
       <div class="pw"><div id="mG" class="pile"></div><small>Cemitério</small></div>
       <div id="mSp" class="sprow"></div><div id="mF" class="fld"></div>
       <div class="acts"><button id="undo" data-snd="back" hidden>◀ Voltar</button><button id="ok" class="big" hidden></button></div>
+      </div>
     </div>
   </section>
 
