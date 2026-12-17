@@ -4,7 +4,7 @@ Abra `index.html` no navegador (Chrome/Edge/Firefox). Não precisa de servidor.
 
 ## Estrutura
 - `index.html`, `css/style.css`
-- `js/data.js` (36 músicas, 11 especiais) · `js/engine.js` (regras, sem DOM) · `js/ui.js` (telas) · `js/audio.js`
+- `js/data.js` (43 músicas, 11 especiais) · `js/engine.js` (regras, sem DOM) · `js/ui.js` (telas) · `js/audio.js`
 - `assets/cards/` – cartas (WebP) + `verso.webp`
 - `assets/ui/` – logo oficial e elementos visuais (fundo, foguete, nuvens, planetas, gauge ENERGY, julgamentos, notas, banners de fase, botões)
 - `assets/fonts/` – Archivo Black e Fira Sans (OFL)
@@ -83,3 +83,6 @@ O jogo é responsivo (mesmos arquivos, sem versão separada):
 - No celular o jogo é jogado **na horizontal**. Em pé (celular, toque, ≤700px) aparece a tela "Gire o celular"; tablets e PCs não são afetados.
 - No primeiro toque o jogo tenta tela cheia + travar a orientação em paisagem (Android/Chrome). O iOS Safari não permite travar, então depende da tela de aviso.
 - Layouts próprios em paisagem: montagem de deck em 2 colunas (Groove Radar fixo à esquerda), batalha sem rolagem (cartas à esquerda; status, skills e especiais à direita), resultados em uma tela só. Testado de 568×320 até 932×430.
+
+### Especiais na batalha (toque)
+Cada especial da sua mão tem uma lupa 🔍 pequena no canto: toque nela para ver a carta ampliada (toque em qualquer lugar para fechar). Tocar na carta em si continua selecionando o especial.

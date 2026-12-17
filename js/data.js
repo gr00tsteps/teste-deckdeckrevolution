@@ -38,11 +38,19 @@ const SONGS = [
   { id: 1063, n: 'BREAK DOWN!', a: 'BeForU', lv: 'Basic', s: [2,4,0,2,1,0] },
   { id: 1077, n: 'DoLL', a: 'TERRA', lv: 'Difficult', s: [5,4,1,2,12,0] },
   { id: 1080, n: 'XEPHER', a: 'TATSH', lv: 'Challenge', s: [11,9,10,4,3,0] },
+  { id: 1056, n: 'SO DEEP (PERFECT SPHERE REMIX)', a: 'SILVERTEAR', lv: 'Expert', s: [8,7,10,1,1,0] },
+  { id: 1090, n: 'CURUS (Difficult)', a: 'D-CREW', lv: 'Difficult', s: [3,3,0,1,18,1] },
+  { id: 1181, n: 'Red. by Full Metal Jacket (Basic)', a: 'DJ Mass MAD Izm*', lv: 'Basic', s: [3,4,0,2,1,0] },
+  { id: 1065, n: 'SAKURA', a: 'RevenG', lv: 'Challenge', s: [7,6,1,1,1,6] },
+  { id: 1097, n: 'Freeway Shuffle', a: 'dj TAKA', lv: 'Challenge', s: [7,6,5,1,1,0] },
+  { id: 1043, n: 'Abyss (Expert)', a: 'dj TAKA', lv: 'Expert', s: [6,5,3,0,0,2] },
+  { id: 1054, n: 'Healing Vision (Angelic Mix)', a: '2MB', lv: 'Basic', s: [4,5,0,1,0,2] },
 ];
 const SONG_BY_ID = Object.fromEntries(SONGS.map(s => [s.id, s]));
 const META = { 1:[5,160,135], 2:[5,118,116], 3:[5,118,126], 4:[10,225,150], 5:[8,194,122], 6:[11,235,135], 7:[5,108,148], 8:[13,382,65], 9:[3,97,161], 10:[2,82,188], 11:[7,206,142], 12:[7,219,135], 13:[5,162,222], 14:[6,192,140], 15:[10,324,177], 16:[8,253,153], 17:[3,104,138], 18:[3,100,158], 19:[1,57,135],
   1119:[3,44,200], 1127:[9,271,196], 1131:[11,376,157], 1142:[12,438,201], 1146:[11,278,150], 1149:[16,618,156], 1161:[9,318,169], 1167:[5,162,190], 1169:[16,492,177],
-  1175:[13,422,356], 1033:[13,370,200], 1038:[13,397,260], 1004:[6,160,135], 1045:[5,168,142], 1063:[5,144,190], 1077:[8,251,170], 1080:[15,530,170] }; // [Level, Max Combo, BPM (maior)]
+  1175:[13,422,356], 1033:[13,370,200], 1038:[13,397,260], 1004:[6,160,135], 1045:[5,168,142], 1063:[5,144,190], 1077:[8,251,170], 1080:[15,530,170],
+  1056:[14,498,140], 1090:[7,123,188], 1181:[6,240,158], 1065:[11,356,320], 1097:[12,372,145], 1043:[10,309,142], 1054:[7,273,196] }; // [Level, Max Combo, BPM (maior)]
 SONGS.forEach(s => ([s.lvn, s.cb, s.bpm] = META[s.id]));
 const SHOCK = [6, 15];
 const MINE_DURATION = Infinity; // rodadas de duração do Shock Arrow (Campo Minado); Infinity = resto da partida // músicas com o símbolo de Shock Arrows (⚡)

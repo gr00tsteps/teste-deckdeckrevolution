@@ -471,3 +471,28 @@ body.battle #zoom{width:var(--lw)}
   .acts button{padding:6px 12px;font-size:11px}
   .tguide{padding:4px 8px}.tav{display:none}.tstage{padding:4px}
 }
+
+/* ---- celular deitado: RESULTADOS preenchendo a tela (escala pela altura) ---- */
+@media(max-height:520px) and (orientation:landscape){
+  #end{min-height:calc(100dvh - 46px);justify-content:center}
+  .rbox{width:98vw;min-height:calc(100dvh - 62px);display:flex;flex-direction:column;justify-content:space-evenly;padding:1.5vh 14px}
+  #banner{height:clamp(30px,9vh,52px)}
+  .rmain{gap:2.5vw;margin:0;flex:1;align-items:center}
+  .rgrade{flex:0 0 clamp(150px,22vw,230px)}.rgrade>img{width:clamp(120px,19vw,200px)}
+  #stars{width:clamp(110px,16vw,170px);height:auto}#stars img{width:100%}.fc{width:clamp(150px,22vw,230px)}
+  .rstats{gap:1.4vh 10px;align-content:space-evenly;align-self:stretch}
+  .rstats .row{padding:clamp(4px,1.4vh,9px) 12px;font-size:clamp(11px,3.4vh,16px)}
+  .rstats .jlist{padding:clamp(4px,1.6vh,10px) 12px;row-gap:1vh}
+  .jr{height:clamp(20px,6vh,32px)}.jr img{height:clamp(15px,4.6vh,25px)}.jr b{font-size:clamp(13px,4vh,21px)}
+  .rstats .ex{padding:clamp(5px,1.6vh,10px) 12px;font-size:clamp(11px,3.2vh,16px)}.ex b{font-size:clamp(14px,4.4vh,24px)}
+  .racts{margin-top:0}.racts button{padding:clamp(8px,2vh,13px) clamp(14px,3vw,26px);font-size:clamp(11px,3.2vh,16px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .rbox{min-height:calc(100dvh - 84px)}
+  #banner{width:auto;max-width:60%;height:clamp(28px,8vh,44px);object-fit:contain;align-self:center}
+}
+@media(max-height:520px) and (orientation:landscape){#end{min-height:calc(100dvh - 62px)}.rbox{min-height:calc(100dvh - 80px)}}
+
+/* lupa dos especiais na batalha (toque): pequena, no canto superior da carta */
+.lupa.mini{width:20px;height:20px;font-size:10px;right:-4px;top:-6px;bottom:auto;border-width:1.5px;line-height:1;z-index:6}
+@media(max-height:340px) and (orientation:landscape){.lupa.mini{width:17px;height:17px;font-size:9px;right:-3px;top:-5px}}

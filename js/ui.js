@@ -179,6 +179,10 @@ function renderMySp(enabled) {
     const c = mkCard(SPECIALS[k].id, true); c.classList.add('sm'); c.title = SPECIALS[k].n + ': ' + SPECIALS[k].d;
     c.classList.toggle('sel', selSp === k); c.classList.toggle('off', !enabled);
     zoomable(c, () => SPECIALS[k].id);
+    if (TOUCH) { // toque: lupa pequena em cada especial abre a carta ampliada (o toque na carta continua selecionando)
+      c.insertAdjacentHTML('beforeend', '<button class="lupa mini" aria-label="Ampliar especial">🔍</button>');
+      c.querySelector('.lupa').onclick = e => { e.stopPropagation(); openPreview(SPECIALS[k].id); };
+    }
     if (enabled) c.onclick = () => {
       selSp = selSp === k ? null : k; Snd.play('select'); renderMySp(true);
       $('#ok').textContent = selSp ? `Usar ${SPECIALS[k].n} ▶` : 'Sem especial ▶';
