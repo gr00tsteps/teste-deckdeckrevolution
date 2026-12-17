@@ -109,8 +109,9 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 .dieUp{animation:dieU 1s .5s forwards}.dieDn{animation:dieD 1s .5s forwards}
 @keyframes dieU{to{transform:translateY(-35vh) scale(.2) rotate(-20deg);opacity:0}}
 @keyframes dieD{to{transform:translateY(35vh) scale(.2) rotate(20deg);opacity:0}}
-#mid{flex:0 1 270px;min-width:130px;text-align:center}
-#rd{font:400 20px var(--head);font-style:italic;color:var(--mint);text-shadow:2px 2px 0 #000}
+#mid{flex:0 1 340px;min-width:130px;text-align:center;align-self:stretch;display:flex;flex-direction:column}
+.mcore{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#rd{font:400 32px/1.1 var(--head);font-style:italic;color:var(--mint);text-shadow:2px 2px 0 #000}
 #pl{display:flex;justify-content:center;gap:8px;margin:6px 0 22px}
 #pl .card{width:62px;cursor:default;animation:pop .4s}#pl small{position:absolute;bottom:-16px;left:0;right:0;font-size:10px}
 @keyframes pop{from{transform:scale(2);opacity:0}}
@@ -178,7 +179,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
   .grid .card:not(.sel){opacity:.7}
 }
 /* ---- celular em pé (e janelas estreitas) ---- */
-@media(max-width:700px){
+@media(max-width:700px) and (min-height:521px){
   :root{--cw:40vw}
   main{padding:8px 8px 24px}
   #top{padding:4px 8px;gap:6px}.mini{height:28px}
@@ -244,7 +245,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
   #judge img{width:min(170px,26vw)}#judge img.hold{width:90px}
 }
 /* ---- ajuste fino do celular em pé: tudo da batalha cabe numa tela (~750px) ---- */
-@media(max-width:700px){
+@media(max-width:700px) and (min-height:521px){
   :root{--cw:36vw}
   .hud{padding:6px 10px;gap:6px 8px;min-height:0}
   .who{flex:0 0 auto;min-width:58px;font-size:15px}
@@ -300,7 +301,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 .ex.sm b{color:var(--mint)}
 .row{padding:5px 14px;margin:4px 0}
 .fc{display:block;width:min(360px,80%);margin:8px auto 0;animation:gr .7s 2s backwards}
-@media(max-width:700px){#arena{padding-top:24px}.combo{min-height:36px;margin:0}.combo .cn img{height:32px}.combo .cl{height:22px}.fc{width:88%}}
+@media(max-width:700px) and (min-height:521px){#arena{padding-top:24px}.combo{min-height:36px;margin:0}.combo .cn img{height:32px}.combo .cl{height:22px}.fc{width:88%}}
 @media(max-height:520px) and (orientation:landscape){#arena{padding-top:22px}.combo{min-height:34px}.combo .cn img{height:30px}.combo .cl{height:20px}.fc{width:240px}}
 /* ================= TUTORIAL ================= */
 #tutorial{display:flex;flex-direction:column;gap:10px;max-width:1100px;margin:0 auto}
@@ -328,7 +329,7 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 .tcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px;text-align:center}.tcs small{color:#ddd}
 .ttips{list-style:none;padding:0;margin:0}.ttips li{padding:9px 14px;background:#0007;border-left:6px solid var(--y);margin:6px 0;border-radius:6px;font-size:14px}
 .ttips b{color:var(--mint)}
-@media(max-width:700px){
+@media(max-width:700px) and (min-height:521px){
   .tguide{padding:10px 12px;gap:10px}.tav{width:38px}.ttx h3{font-size:16px}#tp{font-size:13px}
   #tarena{flex-wrap:wrap;gap:6px}#toC{order:1}#tmC{order:2}#tmid{order:3;flex-basis:100%}
   #tskills{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#tskills .sk{min-width:0;padding:6px 2px}
@@ -336,4 +337,137 @@ body.menu #top{position:fixed;left:0;right:0;top:0}
 }
 @media(max-height:520px) and (orientation:landscape){.tguide{padding:6px 10px}.tav{width:34px}.ttx h3{font-size:15px}#tp{font-size:12px}.tstage{padding:8px}.tnav{padding:5px 10px}}
 .tnav button{white-space:nowrap}
-@media(max-width:700px){.tnav button{padding:12px 10px;font-size:12px}.tnav{padding:8px 10px}}
+@media(max-width:700px) and (min-height:521px){.tnav button{padding:12px 10px;font-size:12px}.tnav{padding:8px 10px}}
+
+/* ================= AJUSTES FINOS PARA PC ================= */
+.bscroll{scrollbar-width:thin;scrollbar-color:var(--mint) #111}
+.bscroll::-webkit-scrollbar{width:12px}.bscroll::-webkit-scrollbar-track{background:#111;border-radius:8px}.bscroll::-webkit-scrollbar-thumb{background:var(--mint);border-radius:8px;border:2px solid #111}
+/* seleção de deck: painel que ocupa a tela toda, 5 cartas por fileira e rolagem interna */
+@media(min-width:1000px) and (min-height:560px){
+  body.build main{max-width:none;padding-bottom:16px}
+  #build{height:calc(100vh - 90px)}
+  #build .bpanel{height:100%;display:flex;flex-direction:column;padding:14px 18px 0}
+  .bscroll{flex:1;min-height:0;overflow-y:auto;padding:10px 12px 16px;margin:0 -6px}
+  .bscroll .grid{grid-template-columns:repeat(5,1fr);gap:18px;padding-bottom:0}
+  #build .bfoot{position:static;background:none;padding:12px 0 14px}
+}
+/* batalha: painel de julgamentos ao vivo sob o preview (espaço vazio do canto inferior esquerdo) */
+body.battle{--lw:min(310px,calc((100vh - 372px)*.706))}
+body.battle #zoom{width:var(--lw)}
+#lstats{position:fixed;left:14px;top:calc(96px + var(--lw)*1.4155);width:var(--lw);min-width:210px;z-index:5;padding:10px 14px 12px}
+#lstats h4{margin:0 0 6px;font:400 15px var(--head);font-style:italic;color:var(--mint);text-shadow:2px 2px 0 #000}
+.ls{display:flex;justify-content:space-between;align-items:center;height:25px}
+.ls img{height:20px;width:auto}.ls b{font:400 17px var(--head);font-style:italic}
+.ls b.bump,.lmc b.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.6);color:var(--y)}}
+.lmc{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:6px 12px;background:var(--mint);color:var(--ink);border-radius:8px;font:400 14px var(--head);font-style:italic}
+.lmc b{font-size:20px}
+@media(max-width:999px),(hover:none),(max-height:690px){#lstats{display:none!important}}
+/* PC com tela mais estreita/baixa: barras de status mais compactas para a batalha caber sem rolar */
+@media(min-width:1000px) and (max-width:1500px){
+  .hud{gap:10px 12px;padding:6px 12px}.who{min-width:58px;font-size:19px}
+  .gauge{width:min(230px,24vw);margin-right:44px}.sprow{margin-left:4px;gap:6px}
+  .acts button{padding:10px 14px;font-size:12px}
+}
+@media(min-width:1000px) and (max-height:820px){
+  :root{--cw:min(19vw,21.5vh)}
+  .hud{min-height:66px}#arena{margin:6px 0 24px;padding-top:24px}#msg{min-height:34px;padding:5px}
+  #skills{min-height:56px}.sk{padding:6px 12px}.sk b{font-size:22px}
+}
+@media(min-width:1000px) and (max-height:740px){:root{--cw:min(19vw,19.5vh)}}
+
+/* ================= GROOVE RADAR (seleção de deck) ================= */
+#radar{padding:8px 12px 10px}
+.rh{margin:0 0 2px;font:400 15px var(--head);font-style:italic;color:var(--mint);text-shadow:2px 2px 0 #000}
+.rtog{display:none;width:100%;justify-content:space-between}
+#rsvg{display:block;width:100%;height:auto}
+#rsvg .rn{font:400 11px var(--head);font-style:italic;fill:#fff}
+#rsvg .rval{font:400 17px var(--head);font-style:italic;fill:#fff;stroke:#000;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.trk{margin-top:2px}
+.trh{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.pill.tr{display:inline-block;padding:3px 14px;border-radius:12px;background:#111;border:2.5px solid #b27bff;font:400 11px var(--head);font-style:italic}
+#trv{font:400 22px var(--head);font-style:italic;text-shadow:2px 2px 0 #000}
+#skulls{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}
+#skulls img{width:100%;aspect-ratio:1;object-fit:contain;opacity:.16;filter:grayscale(1);transition:opacity .25s,filter .25s,transform .25s}
+#skulls img.on{opacity:1;filter:drop-shadow(0 0 4px #b27bff);transform:scale(1.06)}
+@media(min-width:1000px) and (hover:hover){
+  body.build{--lw:min(310px,calc((100vh - 450px)*.706))}
+  body.build #zoom{width:var(--lw)}
+  #radar{position:fixed;left:14px;top:calc(94px + var(--lw)*1.4155);width:310px;z-index:5}
+}
+@media(min-width:1000px) and (hover:hover) and (max-height:679px){#radar{display:none}body.build #zoom{width:min(310px,calc((100vh - 110px)*.707))}}
+@media(max-width:999px),(hover:none){
+  #radar{margin:0 0 10px;padding:6px 10px}
+  .rh{display:none}.rtog{display:flex;align-items:center}
+  .rbody{display:none}#radar.open .rbody{display:block}
+  #rsvg{max-width:340px;margin:0 auto}
+}
+
+/* ================= CELULAR: JOGO EM PAISAGEM ================= */
+#rot{display:none}
+@media(hover:none) and (pointer:coarse) and (orientation:portrait) and (max-width:700px){
+  #rot{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:#00c897 url(../assets/ui/bg/deco.png) center/cover}
+  #rot img.rl{width:min(78vw,380px);filter:drop-shadow(0 6px 0 #0a5b46)}
+  #rot h2{font-size:24px}
+  #rot p{margin:0;font-size:15px;text-shadow:0 1px 3px #000;max-width:320px}
+  .phone{width:74px;height:120px;border:6px solid #1a1a1a;border-radius:16px;background:#1a1a1a var(--stripe);box-shadow:0 5px 0 #0007;position:relative;animation:rotph 2.4s ease-in-out infinite}
+  .phone::after{content:"";position:absolute;left:50%;bottom:6px;width:18px;height:4px;border-radius:3px;background:var(--mint);transform:translateX(-50%)}
+  @keyframes rotph{0%,15%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+  body>:not(#rot):not(script){visibility:hidden}
+}
+
+/* ---- celular deitado: DECK BUILDER (radar à esquerda, cartas à direita, tudo numa tela) ---- */
+@media(max-height:520px) and (orientation:landscape){
+  body.build main{padding:4px 8px 6px;max-width:none}
+  #build{height:calc(100vh - 46px);height:calc(100dvh - 46px)}
+  #build .bpanel{height:100%;display:grid;grid-template-columns:clamp(150px,24vw,200px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"hd hd" "ht ht" "rd sc" "ft ft";column-gap:10px;padding:6px 10px 0}
+  #build .bhead{grid-area:hd;gap:10px}#build .bhead h2{font-size:18px}
+  #build .tabs{margin-left:auto;width:auto}#build .tab{flex:none;padding:7px 12px;font-size:11px}
+  #build .hint{grid-area:ht;margin:3px 0 5px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #build .bscroll{grid-area:sc;overflow-y:auto;padding:2px 4px 8px 2px;-webkit-overflow-scrolling:touch}
+  #build .grid{grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:9px;padding-bottom:0}
+  #build .bfoot{grid-area:ft;position:static;display:flex;gap:6px;padding:5px 0 6px;background:none}
+  #build .bfoot .sp{display:block;flex:1}
+  #build .bfoot button{padding:8px 12px;font-size:11px}#build .bfoot .big{flex:none;grid-column:auto;font-size:12px;padding:9px 16px}
+  #build #radar{grid-area:rd;position:static;width:auto;margin:0 0 6px;padding:4px 6px 6px;min-height:0;display:flex;flex-direction:column}
+  #build .rtog{display:none}#build .rh{display:block;font-size:12px;margin:0}
+  #build .rbody{display:flex;flex-direction:column;flex:1;min-height:0}
+  #build #rsvg{flex:1;min-height:0;max-width:none;margin:0}
+  #build .trk{margin-top:0}#build .trh{margin-bottom:2px}#build #trv{font-size:16px}#build .pill.tr{padding:1px 10px;font-size:9px}
+  #build #skulls{gap:1px}
+}
+@media(max-height:400px) and (orientation:landscape){#build .hint{display:none}}
+
+/* ---- celular deitado: RESULTADOS numa tela só ---- */
+@media(max-height:520px) and (orientation:landscape){
+  #end{gap:4px}.rtitle{display:none}
+  .rbox{width:min(980px,98vw);padding:6px 12px 8px}
+  #banner{width:auto;height:26px;max-width:none}
+  .rmain{flex-wrap:nowrap;gap:14px;align-items:center;justify-content:center;margin:4px 0}
+  .rgrade{flex:0 0 150px}.rgrade>img{width:128px}
+  #stars{width:112px;height:40px}#stars img{width:112px}.fc{width:150px;margin-top:2px}
+  .rstats{min-width:0;flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:4px 8px}
+  .rstats .row{grid-column:span 3;margin:0;padding:3px 9px;font-size:11px;border-left-width:4px}
+  .rstats .jlist{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:0 14px;margin:0;padding:3px 9px;border-left-width:4px}
+  .jr{height:20px}.jr img{height:15px}.jr b{font-size:13px}
+  .rstats .ex{grid-column:span 2;margin:0;padding:4px 9px;font-size:11px;border-radius:8px;gap:6px}.ex b{font-size:14px}
+  .racts{margin-top:4px}.racts button{padding:8px 14px;font-size:11px}
+}
+
+/* ---- celular deitado: BATALHA (sem rolagem) ---- */
+@media(max-height:520px) and (orientation:landscape){
+  body.battle main{padding:4px 8px 6px}
+  .acts{bottom:6px}
+}
+
+/* ---- celulares muito baixos (<=340px, ex.: iPhone SE antigo): compacta a batalha ---- */
+@media(max-height:340px) and (orientation:landscape){
+  :root{--cw:min(13vw,24vh)}
+  .hud{min-height:34px;padding:2px 8px}.who{font-size:13px}.gauge{width:130px}
+  .pile{width:22px}.card.sm{width:24px}#mSp .card.sm{width:28px}#oSp .card.sm{width:20px}
+  #arena{margin:2px 0 6px;padding:4px}
+  #skills{margin-bottom:2px}.sk{padding:1px 6px;min-width:60px}.sk b{font-size:16px}.sk small{font-size:8px}
+  #msg{min-height:20px;font-size:11px;padding:2px}
+  .acts button{padding:6px 12px;font-size:11px}
+  .tguide{padding:4px 8px}.tav{display:none}.tstage{padding:4px}
+}
