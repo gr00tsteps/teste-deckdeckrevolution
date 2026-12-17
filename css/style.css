@@ -583,3 +583,9 @@ body.battle #zoom{width:var(--lw)}
 /* lupa dos especiais: fica no canto superior direito, fora do centro da carta (que continua selecionando) */
 .hud .lupa.mini{width:18px;height:18px;font-size:9px;right:-8px;top:-8px}
 @media(max-width:760px) and (max-height:520px) and (orientation:landscape){.hud .lupa.mini{width:16px;height:16px;font-size:8px;right:-8px;top:-8px}}
+/* PC: cartas nas extremidades do duelo; radares voltados para o centro (Bot: à direita da carta; Você: à esquerda) */
+@media(min-width:1000px){
+  #arena{justify-content:space-between;padding-left:clamp(14px,2vw,34px);padding-right:clamp(14px,2vw,34px)}
+  #oSide .grv{order:1}#mSide .grv{order:-1}
+  #mid{flex:1 1 auto}
+}
