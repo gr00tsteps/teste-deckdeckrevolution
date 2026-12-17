@@ -68,3 +68,18 @@ O jogo é responsivo (mesmos arquivos, sem versão separada):
 ## Ordem do deck e tutorial
 - **Ordem de escolha:** o seu deck não é embaralhado: a 1ª música escolhida é a 1ª carta da partida, e assim por diante (a mão de especiais também segue a ordem). No deck builder as cartas escolhidas ganham um número com essa ordem. O deck do Bot continua embaralhado; "Aleatório" sorteia a ordem; Revanche e Reiniciar mantêm a sua ordem. (A Segunda Chance continua embaralhando o deck, como diz a carta.)
 - **Tutorial ("Como jogar")** – `js/tutorial.js`, 12 passos com as cartas Firestorm, Kyoufuu all back e Reverse Mode. Usa o motor real (`Eng.resolve`), então os números são os da regra: objetivo e barra ENERGY, anatomia da carta, escolher a skill (ação obrigatória), especiais, revelação e dano permanente, julgamentos e combo, o Bot atacando, usar o Reverse Mode (ação obrigatória), dicas finais. Funciona em PC e celular; ◀ Anterior / Próximo ▶ e o botão Menu saem a qualquer momento.
+
+## Ajustes finos de layout (PC)
+- **Deck builder:** o painel ocupa a altura da tela (proporção fixa em qualquer monitor), com **5 cartas por fileira** (as cartas crescem com a tela) e **rolagem interna** com barra própria; título, abas e botões ficam fixos. No celular continua em 3 colunas.
+- **Batalha:** "ROUND" no topo do espaço central (fonte maior); abaixo, uma área centralizada para combo, julgamentos e resultado da rodada. No canto inferior esquerdo, abaixo do preview, há o painel **Julgamentos** (Marvelous, Perfect, Great, Good, Miss, O.K., N.G.) e **MAX COMBO** em tempo real, com animação ao mudar. Só aparece em PC (≥ 1000 px de largura, ≥ 690 px de altura).
+- Telas de PC menores (1280×720 a 1366×768) ganharam barras de status mais compactas para a batalha caber sem rolar.
+
+## Groove Radar do deck (seleção de cartas)
+- **PC:** painel fixo no canto inferior esquerdo, abaixo do preview. Soma, em tempo real, STREAM, VOLTAGE, CHAOS, AIR e FREEZE das músicas escolhidas e desenha o pentágono no padrão DDR (STREAM no topo, depois CHAOS, FREEZE, AIR e VOLTAGE no sentido horário; cor #02f5b2 do tema). Cada rótulo mostra o valor somado; o contorno externo (100%) é o "deck perfeito" (as 12 melhores cartas do catálogo naquela skill — `RAD_MAX` em `ui.js`, recalculado se o catálogo mudar).
+- **TRICKS** fica fora do radar: rótulo + total à direita e 10 caveiras (a caveira enviada, convertida para branco/transparente em `assets/ui/radar/skull.png`). Regra: **1 caveira por ponto de TRICKS, até 10** (`TRICKS_PER_SKULL` em `data.js`). Obs.: com o catálogo atual o máximo possível de TRICKS é 14.
+- **Celular / janelas estreitas:** o radar entra no painel como bloco recolhível ("Groove Radar do deck ▾"). Em PC com altura < 680 px o radar é omitido para não espremer o preview.
+
+## Mobile em paisagem
+- No celular o jogo é jogado **na horizontal**. Em pé (celular, toque, ≤700px) aparece a tela "Gire o celular"; tablets e PCs não são afetados.
+- No primeiro toque o jogo tenta tela cheia + travar a orientação em paisagem (Android/Chrome). O iOS Safari não permite travar, então depende da tela de aviso.
+- Layouts próprios em paisagem: montagem de deck em 2 colunas (Groove Radar fixo à esquerda), batalha sem rolagem (cartas à esquerda; status, skills e especiais à direita), resultados em uma tela só. Testado de 568×320 até 932×430.

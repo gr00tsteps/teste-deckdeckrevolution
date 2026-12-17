@@ -49,8 +49,18 @@
         </div>
       </div>
       <p class="hint" id="hint">Escolha 12 músicas e 5 especiais. Passe o mouse sobre uma carta para ampliar.</p>
-      <div id="gS" class="grid"></div>
-      <div id="gE" class="grid" hidden></div>
+      <aside id="radar" class="panel">
+        <button id="rtog" class="rtog" aria-expanded="false">Groove Radar do deck <span>▾</span></button>
+        <h4 class="rh">Groove Radar</h4>
+        <div class="rbody">
+          <svg id="rsvg" viewBox="0 0 300 240" role="img" aria-label="Groove Radar do deck"></svg>
+          <div class="trk"><div class="trh"><span class="pill tr">TRICKS</span><b id="trv">0</b></div><div id="skulls"></div></div>
+        </div>
+      </aside>
+      <div class="bscroll">
+        <div id="gS" class="grid"></div>
+        <div id="gE" class="grid" hidden></div>
+      </div>
       <div class="bfoot">
         <button id="bk" data-snd="back">◀ Menu</button><span class="sp"></span>
         <button id="rnd">🎲 Aleatório</button><button id="clr">Limpar</button>
@@ -70,7 +80,7 @@
 
     <div id="arena" class="panel">
       <div id="oC" class="slot"></div>
-      <div id="mid"><div id="rd"></div><div id="combo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div><div id="pl"></div><div id="calc"></div></div>
+      <div id="mid"><div id="rd"></div><div class="mcore"><div id="combo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div><div id="pl"></div><div id="calc"></div></div></div>
       <div id="mC" class="slot"></div>
     </div>
     <div id="msg"></div>
@@ -112,7 +122,19 @@
   </section>
 </main>
 
+<aside id="lstats" class="panel" hidden>
+  <h4>Julgamentos</h4>
+  <div class="ls"><img src="assets/ui/judge/marvelous.png" alt="Marvelous"><b id="j-marvelous">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/perfect.png" alt="Perfect"><b id="j-perfect">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/great.png" alt="Great"><b id="j-great">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/good.png" alt="Good"><b id="j-good">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/miss.png" alt="Miss"><b id="j-miss">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/ok.png" alt="O.K."><b id="j-ok">0</b></div>
+  <div class="ls"><img src="assets/ui/judge/ng.png" alt="N.G."><b id="j-ng">0</b></div>
+  <div class="lmc"><span>MAX COMBO</span><b id="j-max">0</b></div>
+</aside>
 <div id="judge"></div>
+<div id="rot" role="alert"><img class="rl" src="assets/ui/logo.png" alt="Deck Deck Revolution"><div class="phone"></div><h2>Gire o celular</h2><p>No celular, o Deck Deck Revolution é jogado na <b>horizontal</b>. Vire o aparelho para continuar.</p></div>
 <div id="ready" hidden><img src="assets/ui/banner/ready.png" alt="READY"></div>
 <div id="modal" hidden><div class="mbox panel"><div id="mbody"></div><div id="mbtns"></div></div></div>
 <div id="pv" hidden><img alt=""><small>toque para fechar</small></div>
