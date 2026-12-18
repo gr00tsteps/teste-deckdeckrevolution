@@ -101,8 +101,8 @@ $('#mSingle').onclick = () => { VS = false; Snd.play('screen'); const toBuild = 
   const toChar = () => openChar(() => openDiff(toBuild, toChar), () => show('mode')); toChar(); };
 /* ---------- modalidades: limitam as músicas disponíveis (Beginner, Basic, Difficult, Expert, Challenge ou All) ---------- */
 const MODES = [ // [id, nível das cartas (null = todas), cor ao selecionar]
-  ['beginner', 'Beginner', '#10c7ff'], ['basic', 'Basic', '#ffde00'], ['difficult', 'Difficult', '#e10c0b'],
-  ['expert', 'Expert', '#0def0d'], ['challenge', 'Challenge', '#d012f9'], ['all', null, '#ffffff'],
+  ['beginner', 'Beginner', '#9a9a9b'], ['basic', 'Basic', '#9a9a9b'], ['difficult', 'Difficult', '#9a9a9b'],
+  ['expert', 'Expert', '#9a9a9b'], ['challenge', 'Challenge', '#9a9a9b'], ['all', null, '#9a9a9b'],
 ];
 const MODE_IDS = MODES.map(m => m[0]);
 let MODE = 'all'; // modalidade em uso na partida (no VERSUS é a que o anfitrião escolheu)
