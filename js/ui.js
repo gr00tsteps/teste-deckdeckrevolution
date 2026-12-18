@@ -13,6 +13,9 @@ const netWait = type => gp((r, h) => { h.off = Net.wait(type, r); }); // espera 
 
 /* ---------- telas ---------- */
 const zoom = $('#zoom'); zoom.src = VERSO;
+const AVATARS = ['player', 'bot', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'], avSrc = a => `assets/ui/avatar/${AVATARS.includes(a) ? a : 'player'}.webp`;
+let myAv = 'player', oppAv = 'bot', charNext = null, charBack = null;
+try { const a = localStorage.getItem('ddr-avatar'); if (AVATARS.includes(a)) myAv = a; } catch (e) {}
 const MENUISH = new Set(['menu', 'mode', 'vsel', 'vsh', 'vsj']); // telas com o visual do menu inicial
 const show = id => {
   document.querySelectorAll('.scr').forEach(s => (s.hidden = s.id !== id));
@@ -93,7 +96,16 @@ if (TOUCH) $('#prompt').textContent = 'TOQUE PARA COMEÇAR';
 document.addEventListener('click', enter); document.addEventListener('keydown', enter); // 'click' (e não pointerdown): o toque que abre o menu não atinge o botão que aparece embaixo
 $('#go').onclick = () => { Snd.play('screen'); show('mode'); };
 $('#mBack').onclick = () => show('menu');
-$('#mSingle').onclick = () => { VS = false; Snd.play('screen'); Snd.bgm('build'); lockBuilder(false); show('build'); refresh(); };
+$('#mSingle').onclick = () => { VS = false; Snd.play('screen'); openChar(() => { Snd.bgm('build'); lockBuilder(false); show('build'); refresh(); }, () => show('mode')); };
+/* ---------- seleção de personagem (SINGLE e VERSUS): o escolhido vira o seu avatar ---------- */
+function drawChar() {
+  $('#cBig').src = avSrc(myAv);
+  $('#cGrid').innerHTML = AVATARS.map(a => `<button class="cav${a === myAv ? ' on' : ''}" role="radio" aria-checked="${a === myAv}" data-a="${a}"><img src="${avSrc(a)}" alt=""></button>`).join('');
+}
+function openChar(next, back) { charNext = next; charBack = back; $('#cBack').hidden = !back; drawChar(); show('char'); }
+$('#cGrid').onclick = e => { const b = e.target.closest('.cav'); if (!b) return; myAv = b.dataset.a; Snd.play('screen'); drawChar(); };
+$('#cOk').onclick = () => { try { localStorage.setItem('ddr-avatar', myAv); } catch (e) {} Snd.play('start'); charNext && charNext(); };
+$('#cBack').onclick = () => charBack && charBack();
 $('#mVersus').onclick = () => { Snd.play('screen'); show('vsel'); };
 $('#vBack').onclick = () => show('mode');
 $('#how').onclick = () => startTutorial(); // "Como jogar" abre o tutorial interativo (js/tutorial.js)
@@ -124,7 +136,7 @@ async function joinRoom() {
 $('#jGo').onclick = joinRoom;
 function enterVsBuild() { // os dois jogadores conectados: vão escolher os decks
   VS = true; Net.onClose(onNetClosed); pick.s.clear(); pick.e.clear(); lockBuilder(false);
-  Snd.play('start'); Snd.bgm('build'); show('build'); refresh();
+  Snd.play('start'); Snd.bgm('build'); openChar(() => { Snd.play('screen'); show('build'); refresh(); }, null);
 }
 function lockBuilder(on) { $('#build').classList.toggle('locked', on); ['#rnd', '#clr'].forEach(i => ($(i).disabled = on)); }
 function leaveVersus() { Net.onClose(null); Net.leave(); Net.close(); VS = false; }
@@ -217,14 +229,14 @@ $('#rnd').onclick = () => { const r = Eng.randomDeck(); pick.s = new Set(r.songs
 $('#bk').onclick = () => goMenu(true);
 $('#play').onclick = () => (VS ? vsReady() : startBattle());
 async function vsReady() { // VERSUS: envia seu deck, espera o do adversário e a semente do embaralhamento
-  Net.send({ t: 'deck', songs: [...pick.s], specs: [...pick.e] }); lockBuilder(true); $('#play').disabled = true; $('#play').textContent = 'Aguardando adversário…';
+  Net.send({ t: 'deck', songs: [...pick.s], specs: [...pick.e], av: myAv }); lockBuilder(true); $('#play').disabled = true; $('#play').textContent = 'Aguardando adversário…';
   $('#hint').textContent = 'Deck enviado! Aguardando o adversário escolher o dele…';
   try { const opp = await netWait('deck'); await startVersus(opp); } catch (e) { if (e !== ABORT) throw e; }
 }
 async function startVersus(opp) {
   const okD = d => d && Array.isArray(d.songs) && d.songs.length === 12 && new Set(d.songs).size === 12 && d.songs.every(id => SONG_BY_ID[id]) && Array.isArray(d.specs) && d.specs.length === 5 && new Set(d.specs).size === 5 && d.specs.every(k => SPECIALS[k]);
   if (!okD(opp)) { await modal('<p>O deck do adversário é inválido. A partida foi cancelada.</p>', [['OK', true, 'big']]); leaveVersus(); show('menu'); Snd.bgm('menu'); return; }
-  vsOpp = opp; let seeds;
+  vsOpp = opp; oppAv = AVATARS.includes(opp.av) ? opp.av : 'bot'; let seeds;
   if (Net.role === 'host') { seeds = { h: Math.random() * 2 ** 32 >>> 0, g: Math.random() * 2 ** 32 >>> 0 }; Net.send({ t: 'seeds', ...seeds }); }
   else seeds = await netWait('seeds');
   vsSeeds = seeds; return startBattle(false, true);
@@ -380,6 +392,8 @@ async function startBattle(sameBot, versus) {
     botDeck = sameBot && botDeck ? botDeck : Eng.randomDeck(); const b = botDeck;
     S = Eng.newGame([...pick.s], [...pick.e], b.songs, b.specs, true); // true: seu deck segue a ordem em que você escolheu as cartas
   }
+  if (!VS) oppAv = myAv === 'bot' ? 'player' : 'bot'; // o Bot usa o robô (ou o astronauta, se você escolheu o robô)
+  $('#mHud .av').src = avSrc(myAv); $('#oHud .av').src = avSrc(oppAv);
   $('#oHud .who').textContent = VS ? 'ADVERSÁRIO' : 'BOT';
   show('battle'); Snd.bgm('battle'); $('#oC').innerHTML = $('#mC').innerHTML = $('#calc').innerHTML = $('#pl').innerHTML = ''; $('#skills').innerHTML = ''; $('#rd').textContent = '';
   renderPiles(); renderMySp(false); msg(''); showCombo(null); updateStats(true);
@@ -429,7 +443,7 @@ async function vsRematch() { // os dois precisam aceitar; o anfitrião sorteia n
     vsSeeds = seeds; startBattle(false, true);
   } catch (e) { if (e !== ABORT) throw e; }
 }
-$('#chg').onclick = () => { abortGame(); Snd.bgm('build'); lockBuilder(false); show('build'); };
+$('#chg').onclick = () => { abortGame(); Snd.bgm('build'); lockBuilder(false); show('build'); }; // (só no SINGLE; o personagem continua o mesmo)
 $('#mn').onclick = () => goMenu(true);
 
 /* ---------- Menu / Reiniciar ---------- */
