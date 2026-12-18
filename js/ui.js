@@ -14,6 +14,7 @@ const netWait = type => gp((r, h) => { h.off = Net.wait(type, r); }); // espera 
 /* ---------- telas ---------- */
 const zoom = $('#zoom'); zoom.src = VERSO;
 const AVATARS = ['player', 'bot', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'], avSrc = a => `assets/ui/avatar/${AVATARS.includes(a) ? a : 'player'}.webp`;
+const AV_NAME = { player: 'Baby-Lon', bot: 'Louis-Concent III', c1: 'Alice', c2: 'Afro/Disco', c3: 'Gus', c4: 'Ruby', c5: 'Queen Zukin', c6: 'Julio' };
 let myAv = 'player', oppAv = 'bot', charNext = null, charBack = null;
 try { const a = localStorage.getItem('ddr-avatar'); if (AVATARS.includes(a)) myAv = a; } catch (e) {}
 const MENUISH = new Set(['menu', 'mode', 'vsel', 'vsh', 'vsj']); // telas com o visual do menu inicial
@@ -99,8 +100,8 @@ $('#mBack').onclick = () => show('menu');
 $('#mSingle').onclick = () => { VS = false; Snd.play('screen'); openChar(() => { Snd.bgm('build'); lockBuilder(false); show('build'); refresh(); }, () => show('mode')); };
 /* ---------- seleção de personagem (SINGLE e VERSUS): o escolhido vira o seu avatar ---------- */
 function drawChar() {
-  $('#cBig').src = avSrc(myAv);
-  $('#cGrid').innerHTML = AVATARS.map(a => `<button class="cav${a === myAv ? ' on' : ''}" role="radio" aria-checked="${a === myAv}" data-a="${a}"><img src="${avSrc(a)}" alt=""></button>`).join('');
+  $('#cBig').src = avSrc(myAv); $('#cName').textContent = AV_NAME[myAv];
+  $('#cGrid').innerHTML = AVATARS.map(a => `<button class="cav${a === myAv ? ' on' : ''}" role="radio" aria-checked="${a === myAv}" data-a="${a}" title="${AV_NAME[a]}" aria-label="${AV_NAME[a]}"><img src="${avSrc(a)}" alt=""></button>`).join('');
 }
 function openChar(next, back) { charNext = next; charBack = back; $('#cBack').hidden = !back; drawChar(); show('char'); }
 $('#cGrid').onclick = e => { const b = e.target.closest('.cav'); if (!b) return; myAv = b.dataset.a; Snd.play('screen'); drawChar(); };
