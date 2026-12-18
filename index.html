@@ -39,6 +39,55 @@
     <p class="credit">Protótipo de card game · visual inspirado no tema PROJECT WORLD (DDR WORLD)</p>
   </section>
 
+  <section id="mode" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <h2 class="mh">Selecione o modo</h2>
+      <nav class="mnav">
+        <button class="mbtn" id="mSingle"><span>Single<small>Você × Bot</small></span></button>
+        <button class="mbtn" id="mVersus"><span>Versus<small>2 jogadores · online</small></span></button>
+      </nav>
+      <button class="mback" id="mBack" data-snd="back">◀ Voltar</button>
+    </div>
+  </section>
+
+  <section id="vs" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <h2 class="mh">Versus online</h2>
+      <nav class="mnav">
+        <button class="mbtn" id="vCreate"><span>Criar partida<small>Você recebe um PIN</small></span></button>
+        <button class="mbtn" id="vJoin"><span>Inserir PIN<small>Entre na sala de um amigo</small></span></button>
+      </nav>
+      <button class="mback" id="vBack" data-snd="back">◀ Voltar</button>
+    </div>
+  </section>
+
+  <section id="vsh" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <div class="panel vbox">
+        <h2 class="mh">Seu PIN</h2>
+        <div id="pin" class="pin" aria-live="polite"><i>·</i><i>·</i><i>·</i><i>·</i></div>
+        <p id="hStat" class="vstat">Criando a sala…</p>
+        <p class="vnote">Passe este PIN para o outro jogador. Quando ele entrar, vocês escolhem os decks.</p>
+        <div class="vbtns"><button id="hCopy" hidden>Copiar PIN</button><button id="hCancel" data-snd="back">Cancelar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vsj" class="scr" hidden>
+    <img class="logo" src="assets/ui/logo.png" alt="Deck Deck Revolution">
+    <div class="mzone">
+      <div class="panel vbox">
+        <h2 class="mh">Inserir PIN</h2>
+        <input id="pinIn" class="pin pinin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="PIN de 4 números">
+        <p id="jStat" class="vstat">Digite os 4 números do PIN do seu amigo.</p>
+        <div class="vbtns"><button id="jGo" class="big" disabled>Entrar ▶</button><button id="jBack" data-snd="back">Voltar</button></div>
+      </div>
+    </div>
+  </section>
+
   <section id="build" class="scr" hidden>
     <div class="panel bpanel">
       <div class="bhead">
@@ -112,9 +161,15 @@
     <div class="tguide panel"><img class="tav" src="assets/ui/bg/rocket.png" alt=""><div class="ttx"><h3 id="tt"></h3><div id="tp"></div></div></div>
     <div class="tstage panel">
       <div id="tarena" hidden>
-        <div id="toC" class="slot sBot"></div>
+        <div class="side" id="toSide">
+          <div id="toC" class="slot sBot"></div>
+          <div class="grv" id="toRad" hidden><svg class="gsvg" id="toRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="toTv">0</b><div class="gsk" id="toSk"></div></div></div>
+        </div>
         <div id="tmid"><div id="tinfo"></div><div id="tcombo" class="combo" hidden><div class="cn"></div><img class="cl" alt="COMBO"></div></div>
-        <div id="tmC" class="slot sMe"></div>
+        <div class="side" id="tmSide">
+          <div id="tmC" class="slot sMe"></div>
+          <div class="grv" id="tmRad" hidden><svg class="gsvg" id="tmRsvg" viewBox="0 0 300 250" aria-label="Groove Radar"></svg><div class="gtr"><b id="tmTv">0</b><div class="gsk" id="tmSk"></div></div></div>
+        </div>
       </div>
       <div id="tskills" hidden></div><div id="thand" class="sprow" hidden></div><div id="tfree" hidden></div><div id="tact" hidden></div>
     </div>
@@ -155,6 +210,8 @@
 <script src="js/data.js"></script>
 <script src="js/engine.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/vendor/peerjs.min.js"></script>
+<script src="js/net.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/tutorial.js"></script>
 </body>

@@ -1,11 +1,13 @@
 // Motor de regras (sem DOM). P = jogador, B = bot.
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const shuffle = (a, rnd = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// Gerador pseudoaleatório com semente (modo VERSUS: os dois lados embaralham de forma idêntica nas duas máquinas)
+const mulberry = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const other = k => (k === 'P' ? 'B' : 'P');
 const song = c => SONG_BY_ID[c.id];
-const mkSide = (songs, specs, ordered) => ({ deck: ((d) => (ordered ? d : shuffle(d)))(songs.map(id => ({ id, v: [...SONG_BY_ID[id].s] }))), mine: 0, grave: [], specials: [...specs], used: [], cur: null, extra: null });
+const mkSide = (songs, specs, ordered, rnd) => ({ rnd, deck: ((d) => (ordered ? d : shuffle(d, rnd)))(songs.map(id => ({ id, v: [...SONG_BY_ID[id].s] }))), mine: 0, grave: [], specials: [...specs], used: [], cur: null, extra: null });
 
 const Eng = {
-  newGame(pS, pE, bS, bE, orderedP) { return { P: mkSide(pS, pE, orderedP), B: mkSide(bS, bE), attacker: 'P', round: 0, ties: 0, over: null, combo: 0, maxCombo: 0, cw: 0, gw: 0, broke: false, j: { marvelous: 0, perfect: 0, great: 0, good: 0, miss: 0, ok: 0, ng: 0 } }; },
+  newGame(pS, pE, bS, bE, orderedP, o = {}) { return { P: mkSide(pS, pE, orderedP, o.rndP), B: mkSide(bS, bE, o.orderedB, o.rndB), attacker: o.attacker || 'P', round: 0, ties: 0, over: null, combo: 0, maxCombo: 0, cw: 0, gw: 0, broke: false, j: { marvelous: 0, perfect: 0, great: 0, good: 0, miss: 0, ok: 0, ng: 0 } }; },
   exScore(S) { return Object.entries(S.j).reduce((a, [k, n]) => a + n * EXPTS[k], 0); },
   randomDeck() { return { songs: shuffle(SONGS.map(s => s.id)).slice(0, 12), specs: shuffle([...SPEC_KEYS]).slice(0, 5) }; },
   draw(S) { for (const k of 'PB') if (!S[k].cur) S[k].cur = S[k].deck.shift(); }, // só compra quem não tem carta ativa
@@ -22,10 +24,10 @@ const Eng = {
   },
   // Resolve uma rodada. sp = { P: chaveEspecial|null, B: chaveEspecial|null }
   resolve(S, sk, sp) {
-    const R = { sk, sp, notes: [], ids: {} }, nm = k => (k === 'P' ? 'Você' : 'Bot');
+    const R = { sk, sp, notes: [], ids: {} }, nm = k => (k === 'P' ? 'Você' : (typeof VS !== 'undefined' && VS ? 'Adversário' : 'Bot'));
     for (const k of 'PB') if (sp[k]) { const s = S[k]; s.specials.splice(s.specials.indexOf(sp[k]), 1); s.used.push(sp[k]); R.notes.push(`${nm(k)} usou ${SPECIALS[sp[k]].n}`); }
     for (const k of 'PB') if (sp[k] === 'mine') { S[k].mine = MINE_DURATION; R.notes.push(`${nm(k)}: Shock Arrow ativo ${MINE_DURATION === Infinity ? 'até o fim da partida' : 'por ' + MINE_DURATION + ' rodadas'}`); }
-    for (const k of 'PB') if (sp[k] === 'roul') { const s = S[k]; s.cur.seen = false; s.deck.push(s.cur); shuffle(s.deck); s.cur = s.deck.shift(); }
+    for (const k of 'PB') if (sp[k] === 'roul') { const s = S[k]; s.cur.seen = false; s.deck.push(s.cur); shuffle(s.deck, s.rnd); s.cur = s.deck.shift(); }
     for (const k of 'PB') if (sp[k] === 'duo') { S[k].extra = S[k].deck.shift() || null; if (!S[k].extra) R.notes.push(`${nm(k)}: deck sem cartas para o Duo`); }
     const V = {}, E = {}, cnt = x => (sp.P === x) + (sp.B === x);
     for (const k of 'PB') { R.ids[k] = S[k].cur.id; R.ids[k + 'x'] = S[k].extra && S[k].extra.id; V[k] = [...S[k].cur.v]; E[k] = S[k].extra ? [...S[k].extra.v] : null; }

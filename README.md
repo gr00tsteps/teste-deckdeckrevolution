@@ -95,3 +95,10 @@ Cada lado (Bot e Você) tem um Groove Radar compacto junto da sua carta ativa: s
 
 ### Tutorial no celular em paisagem
 O "Como jogar" usa duas colunas: cena (cartas, ROUND, resultado) à esquerda; texto do passo, skills, mão de especiais e botão de ação à direita; Anterior/Próximo fixos embaixo. Passos sem cena (boas-vindas, julgamentos, dicas) usam a largura toda. Testado de 568×320 a 844×390, sem rolagem da página.
+
+## Modos de jogo: SINGLE e VERSUS (online)
+Em **JOGAR** o jogador escolhe o modo. **SINGLE** é o jogo contra o Bot. **VERSUS** é 2 jogadores online:
+**Criar partida** mostra um PIN de 4 números; o outro jogador usa **Inserir PIN**. Depois de conectados, cada um monta o seu deck e clica em **Pronto**; a partida começa quando os dois estiverem prontos. O anfitrião ataca primeiro. A revanche precisa ser aceita pelos dois.
+- **Transporte**: conexão direta navegador↔navegador (WebRTC) com [PeerJS](https://peerjs.com) (`js/vendor/peerjs.min.js`, MIT). O PIN é só o endereço da sala no servidor de encontro público do PeerJS (0.peerjs.com). Para usar um servidor próprio: `window.DDR_NET = {host, port, path, secure}` antes de carregar `js/net.js`.
+- **Sincronização**: os dois navegadores rodam o mesmo motor (`engine.js`) com sorteios determinísticos (semente por lado, trocada no início). Só trafegam o deck, a skill, o especial de cada rodada e a revanche (`js/net.js`).
+- **Limitações**: não há anti-cheat (cada navegador conhece o deck do outro; modo de confiança entre amigos); não há servidor TURN, então algumas redes (corporativas, 4G com NAT restrito) podem não conectar; depende do servidor público do PeerJS. No VERSUS não existe "◀ Voltar" depois de confirmar a skill. Se alguém sair ou a conexão cair, o outro jogador é avisado.
