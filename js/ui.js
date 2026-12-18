@@ -13,10 +13,10 @@ const netWait = type => gp((r, h) => { h.off = Net.wait(type, r); }); // espera 
 
 /* ---------- telas ---------- */
 const zoom = $('#zoom'); zoom.src = VERSO;
-const MENUISH = new Set(['menu', 'mode', 'vs', 'vsh', 'vsj']); // telas com o visual do menu inicial
+const MENUISH = new Set(['menu', 'mode', 'vsel', 'vsh', 'vsj']); // telas com o visual do menu inicial
 const show = id => {
   document.querySelectorAll('.scr').forEach(s => (s.hidden = s.id !== id));
-  document.body.className = id + (MENUISH.has(id) ? ' menu' : '') + (VS ? ' vs' : ''); $('#bH').hidden = MENUISH.has(id); $('#bR').hidden = id !== 'battle' || VS;
+  document.body.className = id + (MENUISH.has(id) ? ' menu' : '') + (VS ? ' vsm' : ''); $('#bH').hidden = MENUISH.has(id); $('#bR').hidden = id !== 'battle' || VS;
   zoom.hidden = !(id === 'build' || id === 'battle'); $('#lstats').hidden = id !== 'battle'; window.scrollTo(0, 0);
 };
 function modal(html, btns) {
@@ -94,7 +94,7 @@ document.addEventListener('click', enter); document.addEventListener('keydown', 
 $('#go').onclick = () => { Snd.play('screen'); show('mode'); };
 $('#mBack').onclick = () => show('menu');
 $('#mSingle').onclick = () => { VS = false; Snd.play('screen'); Snd.bgm('build'); lockBuilder(false); show('build'); refresh(); };
-$('#mVersus').onclick = () => { Snd.play('screen'); show('vs'); };
+$('#mVersus').onclick = () => { Snd.play('screen'); show('vsel'); };
 $('#vBack').onclick = () => show('mode');
 $('#how').onclick = () => startTutorial(); // "Como jogar" abre o tutorial interativo (js/tutorial.js)
 
@@ -110,10 +110,10 @@ async function createRoom() {
   } catch (e) { $('#hStat').textContent = netErr(e); $('#hStat').className = 'vstat err'; }
 }
 $('#vCreate').onclick = createRoom;
-$('#hCancel').onclick = () => { Net.close(); show('vs'); };
+$('#hCancel').onclick = () => { Net.close(); show('vsel'); };
 $('#hCopy').onclick = async () => { try { await navigator.clipboard.writeText($('#pin').textContent.replace(/\D/g, '')); $('#hCopy').textContent = 'PIN copiado!'; setTimeout(() => ($('#hCopy').textContent = 'Copiar PIN'), 1500); } catch (e) {} };
 $('#vJoin').onclick = () => { Snd.play('screen'); show('vsj'); $('#pinIn').value = ''; $('#jGo').disabled = true; $('#jStat').textContent = 'Digite os 4 números do PIN do seu amigo.'; $('#jStat').className = 'vstat'; setTimeout(() => $('#pinIn').focus(), 50); };
-$('#jBack').onclick = () => { Net.close(); show('vs'); };
+$('#jBack').onclick = () => { Net.close(); show('vsel'); };
 $('#pinIn').oninput = e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); $('#jGo').disabled = e.target.value.length !== 4; };
 $('#pinIn').onkeydown = e => { if (e.key === 'Enter' && !$('#jGo').disabled) joinRoom(); };
 async function joinRoom() {

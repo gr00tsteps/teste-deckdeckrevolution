@@ -49,7 +49,7 @@ h2{font:400 26px var(--head);font-style:italic;margin:0;color:#fff;text-shadow:3
 body.menu main{padding:0;max-width:none}
 body.menu #top{position:fixed;left:0;right:0;top:0}
 /* tela inicial: logo + START/botões centralizados na tela (horizontal e vertical) */
-#menu,#mode,#vs,#vsh,#vsj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;min-height:100vh;min-height:100dvh;padding:70px 16px;text-align:center}
+#menu,#mode,#vsel,#vsh,#vsj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;min-height:100vh;min-height:100dvh;padding:70px 16px;text-align:center}
 .mzone{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
 .logo{width:min(760px,86vw);filter:drop-shadow(0 8px 0 #0a5b46) drop-shadow(0 0 20px #0006);animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px)}}
@@ -665,7 +665,7 @@ body.battle #zoom{width:var(--lw)}
 @media(max-height:340px) and (orientation:landscape){#tarena{--cw:min(11vw,19vh)}}
 
 /* ===== VERSUS: seleção de modo, criar/entrar com PIN ===== */
-#mode[hidden],#vs[hidden],#vsh[hidden],#vsj[hidden]{display:none}
+#mode[hidden],#vsel[hidden],#vsh[hidden],#vsj[hidden]{display:none}
 .mh{font:400 24px var(--head);font-style:italic;text-shadow:2px 2px 0 #000;margin:0 0 14px;text-align:center}
 .mnav{display:flex;flex-direction:column;align-items:center;gap:14px}
 .mnav .mbtn:nth-child(2){animation-delay:.1s}
@@ -687,11 +687,11 @@ input.pin::placeholder{color:#fff4}
 .vbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 #build.locked .grid,#build.locked .pool,#build.locked #cards{pointer-events:none;opacity:.6}
 #build.locked #rnd,#build.locked #clr{pointer-events:none;opacity:.5}
-body.vs .sBot::before,body.vs #oC::before{content:"ADVERSÁRIO"}
+body.vsm .sBot::before,body.vsm #oC::before{content:"ADVERSÁRIO"}
 @media(max-height:520px) and (orientation:landscape){
-  #mode,#vs,#vsh,#vsj{flex-direction:row;gap:4vw;padding:12px 24px}
-  #mode .logo,#vs .logo,#vsh .logo,#vsj .logo{width:34vw;flex:0 0 auto}
-  #mode .mzone,#vs .mzone,#vsh .mzone,#vsj .mzone{width:auto;flex:0 1 54vw;min-width:0}
+  #mode,#vsel,#vsh,#vsj{flex-direction:row;gap:4vw;padding:12px 24px}
+  #mode .logo,#vsel .logo,#vsh .logo,#vsj .logo{width:34vw;flex:0 0 auto}
+  #mode .mzone,#vsel .mzone,#vsh .mzone,#vsj .mzone{width:auto;flex:0 1 54vw;min-width:0}
   .vbox{width:100%}input.pin{width:min(300px,100%)}
   .mh{font-size:18px;margin-bottom:8px}.mnav{gap:8px}.mback{margin-top:8px}
   .mnav .mbtn{width:min(250px,40vw);font-size:19px}.mbtn small{font-size:9px}
@@ -705,10 +705,18 @@ body.vs .sBot::before,body.vs #oC::before{content:"ADVERSÁRIO"}
 .hud .hr1 .gauge{margin-left:auto}
 .hud .av{justify-self:start}
 @media(max-height:520px) and (orientation:landscape){
-  body.vs #oHud .who{font-size:11px}
-  body.vs #oHud .hr1 .gauge{width:min(150px,calc(100% - 98px))}
+  body.vsm #oHud .who{font-size:11px}
+  body.vsm #oHud .hr1 .gauge{width:min(150px,calc(100% - 98px))}
 }
-@media(max-height:340px) and (orientation:landscape){body.vs #oHud .who{font-size:10px}body.vs #oHud .hr1 .gauge{width:min(120px,calc(100% - 52px))}}
+@media(max-height:340px) and (orientation:landscape){body.vsm #oHud .who{font-size:10px}body.vsm #oHud .hr1 .gauge{width:min(120px,calc(100% - 52px))}}
 @media(max-height:520px) and (orientation:landscape),(max-width:700px){
-  body.vs #oC::before,body.vs .sBot::before{left:0;transform:none;padding:2px 8px;font-size:10px;white-space:nowrap}
+  body.vsm #oC::before,body.vsm .sBot::before{left:0;transform:none;padding:2px 8px;font-size:10px;white-space:nowrap}
+}
+
+/* PC: barra de energia sempre alinhada à 1ª carta especial (pilhas de largura fixa => posição estável nos dois HUDs) */
+@media(min-width:701px) and (min-height:521px){
+  .hud .pw{width:64px;flex:0 0 64px}
+  .hud .hr2{gap:14px}.hud .sprow{margin-left:0}
+  .hud .hr1{justify-content:flex-start;padding-left:calc(64px * 2 + 14px * 2)}
+  .hud .hr1 .gauge{margin-left:0}
 }
