@@ -121,13 +121,13 @@ function drawDiff(sel, locked) {
 let diffSel = 'all';
 function openDiff(next, back) { // SINGLE e anfitrião do VERSUS escolhem; o convidado só aguarda
   const guest = VS && Net.role !== 'host';
-  diffSel = MODE; drawDiff(diffSel, guest); $('#dBack').hidden = !back; $('#dOk').hidden = guest; $('#dWait').hidden = !guest;
+  diffSel = null; drawDiff(diffSel, guest); $('#dBack').hidden = !back; $('#dOk').hidden = guest; $('#dOk').disabled = true; $('#dWait').hidden = !guest; // nenhuma modalidade vem pré-selecionada
   $('#dNote').hidden = guest; show('diff');
-  $('#dOk').onclick = () => { MODE = diffSel; if (VS) Net.send({ t: 'mode', m: MODE }); applyMode(); Snd.play('start'); next(); };
+  $('#dOk').onclick = () => { if (!diffSel) return; MODE = diffSel; if (VS) Net.send({ t: 'mode', m: MODE }); applyMode(); Snd.play('start'); next(); };
   $('#dBack').onclick = () => back && back();
   if (guest) netWait('mode').then(m => { const v = MODE_IDS.includes(m.m) ? m.m : 'all'; diffSel = MODE = v; drawDiff(v, true); Snd.play('select'); setTimeout(() => { if (VS) { applyMode(); next(); } }, 1300); }).catch(e => { if (e !== ABORT) throw e; });
 }
-$('#dGrid').onclick = e => { const b = e.target.closest('.dbtn'); if (!b || b.disabled) return; diffSel = b.dataset.m; Snd.play('select'); drawDiff(diffSel, false); };
+$('#dGrid').onclick = e => { const b = e.target.closest('.dbtn'); if (!b || b.disabled) return; diffSel = b.dataset.m; Snd.play('select'); drawDiff(diffSel, false); $('#dOk').disabled = false; };
 
 /* ---------- seleção de personagem (SINGLE e VERSUS): o escolhido vira o seu avatar ---------- */
 function drawChar() {
