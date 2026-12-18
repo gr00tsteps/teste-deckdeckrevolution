@@ -832,3 +832,7 @@ body.vsm .sBot::before,body.vsm #oC::before{content:"ADVERSÁRIO"}
 .dbtn{filter:drop-shadow(0 0 1.5px #fffa) drop-shadow(0 2px 0 #0009)}
 .dbtn:hover:not(:disabled),.dbtn:focus-visible{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 8px var(--c))}
 .dbtn.on{filter:drop-shadow(0 0 12px var(--c)) drop-shadow(0 3px 0 #000)}
+/* modalidades: sem brilho ao selecionar/passar o mouse; só a troca de cor */
+.dbtn,.dbtn:hover:not(:disabled),.dbtn:focus-visible,.dbtn.on{filter:drop-shadow(0 0 1.5px #fffa) drop-shadow(0 2px 0 #0009)}
+.dbtn:hover:not(:disabled),.dbtn:focus-visible{transform:translateY(-3px)}
+.dbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
