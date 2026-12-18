@@ -736,6 +736,12 @@ body.vsm .sBot::before,body.vsm #oC::before{content:"ADVERSÁRIO"}
 @media(max-height:520px) and (orientation:landscape){
   #char{min-height:0;padding-top:2px}
   .cpanel{padding:8px 14px;gap:6px 16px;grid-template-columns:minmax(80px,26vh) 1fr}
-  .cpanel h2{font-size:16px}.cgrid{gap:8px;width:min(100%,calc(2 * (100vh - 190px)));justify-self:center}.cacts button{padding-top:6px;padding-bottom:6px}.cav{border-width:2px}.cprev{border-width:3px}
+  .cpanel h2{font-size:16px}.cgrid{gap:8px;width:min(100%,calc(1.8 * (100vh - 190px)));justify-self:center}.cacts button{padding-top:6px;padding-bottom:6px}.cav{border-width:2px}.cprev{border-width:3px}
 }
 @media(max-width:700px) and (min-height:521px){.cpanel{grid-template-columns:1fr;grid-template-areas:"h" "pv" "gr" "ac"}.cprev{width:150px;justify-self:center}}
+
+/* seleção de personagem: miniaturas e prévia a 90% do tamanho (mais respiro abaixo do título) */
+.cgrid{width:90%;justify-self:center;margin-top:6px}
+.cprev{width:90%;justify-self:center;margin-top:6px}
+@media(max-height:520px) and (orientation:landscape){.cgrid{width:min(90%,calc(1.8 * (100vh - 190px)))}.cprev{width:90%}}
+@media(max-width:700px) and (min-height:521px){.cprev{width:135px}}
