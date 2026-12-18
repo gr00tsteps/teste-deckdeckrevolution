@@ -762,3 +762,45 @@ body.vsm .sBot::before,body.vsm #oC::before{content:"ADVERSÁRIO"}
   .cgrid{justify-self:center}
 }
 @media(max-height:340px) and (orientation:landscape){.cname{font-size:14px}}
+
+/* ===== OPÇÕES ===== */
+#opts{display:grid;place-items:center;min-height:calc(100dvh - 90px)}
+.opanel{width:min(780px,96vw);padding:18px 24px 16px}
+.opanel h2{margin:0 0 10px;text-align:center}
+.ocols{display:grid;grid-template-columns:1.25fr 1fr;gap:12px 28px;align-items:start}
+.osec h3{margin:0 0 8px;font:400 17px var(--head);font-style:italic;color:var(--mint);text-shadow:2px 2px 0 #000}
+.oseg{display:grid;gap:8px}
+.oseg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 14px;opacity:.75}
+.oseg button b{font-size:14px;letter-spacing:.02em}.oseg button small{font:600 11px var(--body,system-ui);font-style:normal;opacity:.85;text-transform:none}
+.oseg button.on{opacity:1;background:var(--mint);color:var(--ink);box-shadow:0 0 0 3px #fff,0 0 14px #00ffba88;text-shadow:none}
+.onote{margin:8px 0;font-size:12px;line-height:1.35;opacity:.85}
+.orow{display:grid;grid-template-columns:70px 1fr 46px;align-items:center;gap:10px;margin:0 0 16px;font:700 14px var(--body,system-ui)}
+.orow output{font:400 15px var(--head);font-style:italic;text-align:right}
+.orow input[type=range]{width:100%;accent-color:var(--mint);height:28px;cursor:pointer}
+.opanel .cacts{margin-top:12px}
+@media(max-width:700px) and (min-height:521px){.ocols{grid-template-columns:1fr}}
+@media(max-height:520px) and (orientation:landscape){
+  #opts{min-height:0;padding-top:2px}.opanel{padding:8px 16px 8px}.opanel h2{font-size:16px;margin-bottom:4px}
+  .ocols{gap:6px 18px}.osec h3{font-size:13px;margin-bottom:4px}.oseg{gap:4px}.oseg button{padding:4px 10px}.oseg button b{font-size:12px}.oseg button small{font-size:9px}
+  .onote{font-size:9.5px;margin:4px 0}.orow{margin-bottom:8px;grid-template-columns:54px 1fr 38px;font-size:12px}.opanel .cacts{margin-top:4px}#oFull{padding:5px 12px;font-size:11px}
+}
+
+/* ===== PERFIL DE TELA "QUADRADA" (4:3, 5:4, 3:2 no PC): arena calculada pela largura realmente disponível ===== */
+@media(min-width:1000px){
+  body[data-prof=sq]{--cw:min(calc((100vw - 400px)*.2),22vh);--rw:calc(var(--cw)*.74)}
+  body[data-prof=sq] #arena{padding-left:clamp(8px,1.2vw,24px);padding-right:clamp(8px,1.2vw,24px);gap:clamp(6px,1vw,16px)}
+  body[data-prof=sq] #mid{flex:1 1 90px;min-width:90px}
+  body[data-prof=sq] #rd{font-size:clamp(22px,2.6vw,34px)}
+  body[data-prof=sq] .side{gap:8px}
+}
+/* janelas de PC mais estreitas (1000–1149px): sem a coluna lateral (preview/julgamentos), como no tablet; arena usa a largura toda */
+@media(min-width:1000px) and (max-width:1149px){
+  body[data-prof=sq].battle main{margin-left:16px}
+  body[data-prof=sq] #zoom,body[data-prof=sq] #lstats{display:none!important}
+  body[data-prof=sq]{--cw:min(calc((100vw - 90px)*.2),21vh)}
+}
+/* menu inicial com 3 botões no celular deitado: lado a lado, sem estourar a largura */
+@media(max-height:520px) and (orientation:landscape){
+  #mainmenu{gap:8px}#mainmenu .mbtn{width:min(230px,30vw);font-size:clamp(12px,3.4vh,18px);padding-right:19%}
+}
+@media(max-height:340px) and (orientation:landscape){.onote{display:none}.opanel{padding:6px 14px}.orow{margin-bottom:5px}.oseg button{padding:3px 10px}}

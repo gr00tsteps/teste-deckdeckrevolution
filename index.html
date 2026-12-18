@@ -34,6 +34,7 @@
       <nav id="mainmenu" hidden>
         <button class="mbtn" id="go"><span>Jogar</span></button>
         <button class="mbtn" id="how"><span>Como jogar</span></button>
+        <button class="mbtn" id="opt"><span>Opções</span></button>
       </nav>
     </div>
     <p class="credit">Protótipo de card game · visual inspirado no tema PROJECT WORLD (DDR WORLD)</p>
@@ -85,6 +86,30 @@
         <p id="jStat" class="vstat">Digite os 4 números do PIN do seu amigo.</p>
         <div class="vbtns"><button id="jGo" class="big" disabled>Entrar ▶</button><button id="jBack" data-snd="back">Voltar</button></div>
       </div>
+    </div>
+  </section>
+
+  <section id="opts" class="scr" hidden>
+    <div class="panel opanel">
+      <h2>Opções</h2>
+      <div class="ocols">
+        <div class="osec">
+          <h3>Configuração de tela</h3>
+          <div class="oseg" id="oScr" role="radiogroup" aria-label="Configuração de tela">
+            <button data-v="auto" role="radio"><b>Automático</b><small>ajusta ao tamanho da janela</small></button>
+            <button data-v="wide" role="radio"><b>Widescreen</b><small>16:9 · 16:10 · 21:9</small></button>
+            <button data-v="sq" role="radio"><b>Quadrada</b><small>4:3 · 5:4 · 3:2</small></button>
+          </div>
+          <p class="onote" id="oScrNote"></p>
+          <button id="oFull">⛶ Tela cheia</button>
+        </div>
+        <div class="osec">
+          <h3>Áudio</h3>
+          <label class="orow"><span>Música</span><input type="range" id="oMus" min="0" max="100" step="5"><output id="oMusV"></output></label>
+          <label class="orow"><span>Efeitos</span><input type="range" id="oSfx" min="0" max="100" step="5"><output id="oSfxV"></output></label>
+        </div>
+      </div>
+      <div class="cacts"><button id="oBack" class="big" data-snd="back">◀ Voltar</button></div>
     </div>
   </section>
 

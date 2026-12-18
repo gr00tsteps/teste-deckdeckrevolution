@@ -105,3 +105,8 @@ Em **JOGAR** o jogador escolhe o modo. **SINGLE** é o jogo contra o Bot. **VERS
 
 ## Seleção de personagem
 Depois de escolher o modo (SINGLE) ou de conectar (VERSUS) aparece a tela **Escolha seu personagem** (8 personagens em `assets/ui/avatar/`: `player`, `bot`, `c1`…`c6`). O escolhido vira o seu avatar no HUD da batalha e fica salvo no navegador (`localStorage`). No VERSUS o avatar viaja junto com o deck e aparece no HUD do adversário (valor validado contra a lista). No SINGLE o Bot usa o robô (ou o astronauta, se você escolher o robô). O tutorial continua usando os avatares padrão.
+
+## Opções (menu inicial)
+- **Configuração de tela**: *Automático* (padrão), *Widescreen* (16:9 · 16:10 · 21:9) ou *Quadrada* (4:3 · 5:4 · 3:2). No automático o jogo escolhe pela proporção da janela (largura/altura < 1,55 = quadrada). O perfil vale para janelas de PC (≥ 1000 px) e vira o atributo `body[data-prof]`; a arena da batalha (tamanho das cartas e do Groove Radar) passa a ser calculada pela largura realmente disponível. Em tablet/celular o layout compacto continua automático. Há também o botão **Tela cheia**.
+- **Áudio**: volume de **Música** e de **Efeitos** (0–100 %, padrão 70 %; os botões ♪/◖)) do topo continuam silenciando).
+- As escolhas ficam salvas no navegador (`localStorage`, chave `ddr-opts`).

@@ -109,6 +109,31 @@ $('#cOk').onclick = () => { try { localStorage.setItem('ddr-avatar', myAv); } ca
 $('#cBack').onclick = () => charBack && charBack();
 $('#mVersus').onclick = () => { Snd.play('screen'); show('vsel'); };
 $('#vBack').onclick = () => show('mode');
+/* ---------- Opções: configuração de tela + volumes (salvos no navegador) ---------- */
+const OPT = { scr: 'auto', mus: 70, sfx: 70 };
+try { Object.assign(OPT, JSON.parse(localStorage.getItem('ddr-opts') || '{}')); } catch (e) {}
+const saveOpt = () => { try { localStorage.setItem('ddr-opts', JSON.stringify(OPT)); } catch (e) {} };
+const SCR_NAME = { wide: 'Widescreen', sq: 'Quadrada' };
+// perfil de tela efetivo: automático decide pela proporção da janela (largura/altura); só afeta o PC (janelas >= 1000px)
+const autoProf = () => (innerWidth / innerHeight < 1.55 ? 'sq' : 'wide');
+function applyProf() {
+  const p = OPT.scr === 'auto' ? autoProf() : OPT.scr; document.body.dataset.prof = p;
+  const note = $('#oScrNote'); if (note) note.textContent = (innerWidth < 1000 ? 'Esta janela é pequena (tablet/celular): o jogo já usa o layout compacto automaticamente. ' : '') + `Layout em uso: ${SCR_NAME[p]} (janela ${innerWidth}×${innerHeight}, proporção ${(innerWidth / innerHeight).toFixed(2)}:1).`;
+}
+function applyAudio() { Snd.setMv(OPT.mus / 70); Snd.setSv(OPT.sfx / 70); }
+function drawOpts() {
+  document.querySelectorAll('#oScr button').forEach(b => { const on = b.dataset.v === OPT.scr; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('#oMus').value = OPT.mus; $('#oSfx').value = OPT.sfx; $('#oMusV').textContent = OPT.mus + '%'; $('#oSfxV').textContent = OPT.sfx + '%';
+  $('#oFull').hidden = !(document.documentElement.requestFullscreen && document.fullscreenEnabled); applyProf();
+}
+$('#opt').onclick = () => { drawOpts(); show('opts'); applyProf(); };
+$('#oBack').onclick = () => show('menu');
+$('#oScr').onclick = e => { const b = e.target.closest('button'); if (!b) return; OPT.scr = b.dataset.v; saveOpt(); drawOpts(); };
+$('#oMus').oninput = e => { OPT.mus = +e.target.value; $('#oMusV').textContent = OPT.mus + '%'; applyAudio(); saveOpt(); };
+$('#oSfx').oninput = e => { OPT.sfx = +e.target.value; $('#oSfxV').textContent = OPT.sfx + '%'; applyAudio(); saveOpt(); };
+$('#oSfx').onchange = () => Snd.play('screen'); // amostra do volume dos efeitos
+$('#oFull').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+addEventListener('resize', applyProf); applyAudio(); applyProf();
 $('#how').onclick = () => startTutorial(); // "Como jogar" abre o tutorial interativo (js/tutorial.js)
 
 /* ---------- VERSUS: criar partida / inserir PIN ---------- */
