@@ -752,3 +752,13 @@ body.vsm .sBot::before,body.vsm #oC::before{content:"ADVERSÁRIO"}
 @media(max-height:520px) and (orientation:landscape){.cleft{gap:4px}.cname{font-size:14px}.cleft .cprev{width:100%}}
 @media(max-width:700px) and (min-height:521px){.cleft .cprev{width:135px}}
 @media(max-height:340px) and (orientation:landscape){.cname{font-size:12px}}
+
+/* paisagem no celular: coluna do personagem maior e centralizada, sem espaço vazio */
+@media(max-height:520px) and (orientation:landscape){
+  .cpanel{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+  .cleft{gap:6px}
+  .cleft .cprev{width:min(100%,max(92px,calc(100vh - 215px)));max-width:none}
+  .cname{font-size:clamp(15px,4.8vh,22px)}
+  .cgrid{justify-self:center}
+}
+@media(max-height:340px) and (orientation:landscape){.cname{font-size:14px}}
