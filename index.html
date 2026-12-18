@@ -122,10 +122,20 @@
     </div>
   </section>
 
+  <section id="diff" class="scr" hidden>
+    <div class="panel dpanel">
+      <h2>Escolha a modalidade</h2>
+      <p class="dnote" id="dNote">As cartas disponíveis na montagem do deck dependem da modalidade.</p>
+      <div class="dgrid" id="dGrid" role="radiogroup" aria-label="Modalidade"></div>
+      <p class="dwait" id="dWait" hidden>Aguardando o anfitrião escolher a modalidade…</p>
+      <div class="cacts"><button id="dBack" data-snd="back">◀ Voltar</button><button id="dOk" class="big">Confirmar ▶</button></div>
+    </div>
+  </section>
+
   <section id="build" class="scr" hidden>
     <div class="panel bpanel">
       <div class="bhead">
-        <h2>Monte seu deck</h2>
+        <h2>Monte seu deck <img id="modeTag" class="mtag" alt="" hidden></h2>
         <div class="tabs">
           <button class="tab on" data-t="s" id="tS">Músicas 0/12</button>
           <button class="tab" data-t="e" id="tE">Especiais 0/5</button>

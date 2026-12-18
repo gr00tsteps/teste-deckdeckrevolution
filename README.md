@@ -110,3 +110,9 @@ Depois de escolher o modo (SINGLE) ou de conectar (VERSUS) aparece a tela **Esco
 - **Configuração de tela**: *Automático* (padrão), *Widescreen* (16:9 · 16:10 · 21:9) ou *Quadrada* (4:3 · 5:4 · 3:2). No automático o jogo escolhe pela proporção da janela (largura/altura < 1,55 = quadrada). O perfil vale para janelas de PC (≥ 1000 px) e vira o atributo `body[data-prof]`; a arena da batalha (tamanho das cartas e do Groove Radar) passa a ser calculada pela largura realmente disponível. Em tablet/celular o layout compacto continua automático. Há também o botão **Tela cheia**.
 - **Áudio**: volume de **Música** e de **Efeitos** (0–100 %, padrão 70 %; os botões ♪/◖)) do topo continuam silenciando).
 - As escolhas ficam salvas no navegador (`localStorage`, chave `ddr-opts`).
+
+## Modalidades
+Antes de montar o deck (SINGLE e VERSUS) o jogador escolhe a modalidade: **Beginner, Basic, Difficult, Expert, Challenge** (só cartas daquele nível) ou **All** (todas). A escolha filtra o catálogo do montador, o botão Aleatório, o deck do Bot e o Groove Radar do deck. No VERSUS quem criou a sala escolhe e o convidado aguarda; o deck do adversário é validado contra a modalidade. Os rótulos (`assets/ui/diff/*.png`) foram extraídos das artes dos níveis; o "All" foi criado com uma fonte slab itálica semelhante.
+
+## Modalidades
+Depois do personagem (SINGLE e VERSUS) o jogador escolhe a modalidade, que limita as músicas disponíveis na montagem do deck (e no deck aleatório/do Bot): **Beginner, Basic, Difficult, Expert, Challenge** (só cartas daquele nível) ou **All** (todas). No VERSUS quem criou a sala escolhe e o convidado aguarda; os decks recebidos são validados contra a modalidade. Arte dos botões em `assets/ui/diff/<modo>_off.png` / `_on.png` (cor ao selecionar = cor de cada nível; branco para All).

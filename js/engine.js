@@ -9,7 +9,7 @@ const mkSide = (songs, specs, ordered, rnd) => ({ rnd, deck: ((d) => (ordered ? 
 const Eng = {
   newGame(pS, pE, bS, bE, orderedP, o = {}) { return { P: mkSide(pS, pE, orderedP, o.rndP), B: mkSide(bS, bE, o.orderedB, o.rndB), attacker: o.attacker || 'P', round: 0, ties: 0, over: null, combo: 0, maxCombo: 0, cw: 0, gw: 0, broke: false, j: { marvelous: 0, perfect: 0, great: 0, good: 0, miss: 0, ok: 0, ng: 0 } }; },
   exScore(S) { return Object.entries(S.j).reduce((a, [k, n]) => a + n * EXPTS[k], 0); },
-  randomDeck() { return { songs: shuffle(SONGS.map(s => s.id)).slice(0, 12), specs: shuffle([...SPEC_KEYS]).slice(0, 5) }; },
+  randomDeck(pool = SONGS) { return { songs: shuffle(pool.map(s => s.id)).slice(0, 12), specs: shuffle([...SPEC_KEYS]).slice(0, 5) }; },
   draw(S) { for (const k of 'PB') if (!S[k].cur) S[k].cur = S[k].deck.shift(); }, // só compra quem não tem carta ativa
   botSkill(S) {
     const v = S.B.cur.v, mx = Math.max(...v);

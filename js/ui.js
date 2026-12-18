@@ -97,7 +97,38 @@ if (TOUCH) $('#prompt').textContent = 'TOQUE PARA COMEÇAR';
 document.addEventListener('click', enter); document.addEventListener('keydown', enter); // 'click' (e não pointerdown): o toque que abre o menu não atinge o botão que aparece embaixo
 $('#go').onclick = () => { Snd.play('screen'); show('mode'); };
 $('#mBack').onclick = () => show('menu');
-$('#mSingle').onclick = () => { VS = false; Snd.play('screen'); openChar(() => { Snd.bgm('build'); lockBuilder(false); show('build'); refresh(); }, () => show('mode')); };
+$('#mSingle').onclick = () => { VS = false; Snd.play('screen'); const toBuild = () => { Snd.bgm('build'); lockBuilder(false); show('build'); refresh(); };
+  const toChar = () => openChar(() => openDiff(toBuild, toChar), () => show('mode')); toChar(); };
+/* ---------- modalidades: limitam as músicas disponíveis (Beginner, Basic, Difficult, Expert, Challenge ou All) ---------- */
+const MODES = [ // [id, nível das cartas (null = todas), cor ao selecionar]
+  ['beginner', 'Beginner', '#10c7ff'], ['basic', 'Basic', '#ffde00'], ['difficult', 'Difficult', '#e10c0b'],
+  ['expert', 'Expert', '#0def0d'], ['challenge', 'Challenge', '#d012f9'], ['all', null, '#ffffff'],
+];
+const MODE_IDS = MODES.map(m => m[0]);
+let MODE = 'all'; // modalidade em uso na partida (no VERSUS é a que o anfitrião escolheu)
+const modePool = (m = MODE) => { const lv = (MODES.find(x => x[0] === m) || [])[1]; return lv ? SONGS.filter(s => s.lv === lv) : SONGS; };
+const inMode = (id, m = MODE) => modePool(m).some(s => s.id === id);
+function applyMode() { // filtra o catálogo do montador de deck e recalcula o Groove Radar
+  const pool = modePool(); document.querySelectorAll('#gS > *').forEach(c => (c.hidden = !inMode(+c.dataset.k)));
+  [...pick.s].forEach(id => !inMode(id) && pick.s.delete(id));
+  RAD_MAX = SK.map((_, i) => pool.map(s => s.s[i]).sort((a, b) => b - a).slice(0, DECK).reduce((a, b) => a + b, 0));
+  const tag = $('#modeTag'); tag.hidden = false; tag.src = `assets/ui/diff/${MODE}.png`; tag.alt = MODE;
+  tag.style.setProperty('--c', MODES.find(x => x[0] === MODE)[2]);
+}
+function drawDiff(sel, locked) {
+  $('#dGrid').innerHTML = MODES.map(([id, lv, col]) => `<button class="dbtn${id === sel ? ' on' : ''}" role="radio" aria-checked="${id === sel}" aria-label="${lv || 'All'}" data-m="${id}" style="--c:${col}"${locked ? ' disabled' : ''}><img class="off" src="assets/ui/diff/${id}_off.png" alt=""><img class="on" src="assets/ui/diff/${id}_on.png" alt=""><small>${modePool(id).length} cartas</small></button>`).join('');
+}
+let diffSel = 'all';
+function openDiff(next, back) { // SINGLE e anfitrião do VERSUS escolhem; o convidado só aguarda
+  const guest = VS && Net.role !== 'host';
+  diffSel = MODE; drawDiff(diffSel, guest); $('#dBack').hidden = !back; $('#dOk').hidden = guest; $('#dWait').hidden = !guest;
+  $('#dNote').hidden = guest; show('diff');
+  $('#dOk').onclick = () => { MODE = diffSel; if (VS) Net.send({ t: 'mode', m: MODE }); applyMode(); Snd.play('start'); next(); };
+  $('#dBack').onclick = () => back && back();
+  if (guest) netWait('mode').then(m => { const v = MODE_IDS.includes(m.m) ? m.m : 'all'; diffSel = MODE = v; drawDiff(v, true); Snd.play('select'); setTimeout(() => { if (VS) { applyMode(); next(); } }, 1300); }).catch(e => { if (e !== ABORT) throw e; });
+}
+$('#dGrid').onclick = e => { const b = e.target.closest('.dbtn'); if (!b || b.disabled) return; diffSel = b.dataset.m; Snd.play('select'); drawDiff(diffSel, false); };
+
 /* ---------- seleção de personagem (SINGLE e VERSUS): o escolhido vira o seu avatar ---------- */
 function drawChar() {
   $('#cBig').src = avSrc(myAv); $('#cName').textContent = AV_NAME[myAv];
@@ -162,7 +193,7 @@ async function joinRoom() {
 $('#jGo').onclick = joinRoom;
 function enterVsBuild() { // os dois jogadores conectados: vão escolher os decks
   VS = true; Net.onClose(onNetClosed); pick.s.clear(); pick.e.clear(); lockBuilder(false);
-  Snd.play('start'); Snd.bgm('build'); openChar(() => { Snd.play('screen'); show('build'); refresh(); }, null);
+  Snd.play('start'); Snd.bgm('build'); openChar(() => openDiff(() => { show('build'); refresh(); }, null), null);
 }
 function lockBuilder(on) { $('#build').classList.toggle('locked', on); ['#rnd', '#clr'].forEach(i => ($(i).disabled = on)); }
 function leaveVersus() { Net.onClose(null); Net.leave(); Net.close(); VS = false; }
@@ -189,7 +220,7 @@ function tile(id, t, key) {
 }
 /* ---------- Groove Radar (soma das skills das 12 músicas escolhidas) ---------- */
 const RC = { x: 150, y: 124, R: 77 }, NS = 'http://www.w3.org/2000/svg';
-const RAD_MAX = SK.map((_, i) => SONGS.map(s => s.s[i]).sort((a, b) => b - a).slice(0, DECK).reduce((a, b) => a + b, 0)); // deck "perfeito" = 100% do eixo
+let RAD_MAX = SK.map((_, i) => SONGS.map(s => s.s[i]).sort((a, b) => b - a).slice(0, DECK).reduce((a, b) => a + b, 0)); // deck "perfeito" = 100% do eixo
 const radPt = (i, f) => { const a = (-90 + 72 * i) * Math.PI / 180; return [RC.x + RC.R * f * Math.cos(a), RC.y + RC.R * f * Math.sin(a)]; };
 const radPoly = fr => fr.map((f, i) => radPt(i, Math.max(f, 0.02)).map(n => n.toFixed(1)).join(',')).join(' ');
 const radLbl = [[150, 13, 62], [253, 84, 56], [240, 200, 60], [60, 200, 42], [47, 84, 70]]; // [x, y, largura] do rótulo de cada eixo (mesma ordem de RADAR_ORDER)
@@ -251,7 +282,7 @@ document.querySelectorAll('.tab').forEach(t => (t.onclick = () => {
   $('#gS').hidden = t.dataset.t !== 's'; $('#gE').hidden = t.dataset.t !== 'e';
 }));
 $('#clr').onclick = () => { pick.s.clear(); pick.e.clear(); refresh(); };
-$('#rnd').onclick = () => { const r = Eng.randomDeck(); pick.s = new Set(r.songs); pick.e = new Set(r.specs); Snd.play('select'); refresh(); };
+$('#rnd').onclick = () => { const r = Eng.randomDeck(modePool()); pick.s = new Set(r.songs); pick.e = new Set(r.specs); Snd.play('select'); refresh(); };
 $('#bk').onclick = () => goMenu(true);
 $('#play').onclick = () => (VS ? vsReady() : startBattle());
 async function vsReady() { // VERSUS: envia seu deck, espera o do adversário e a semente do embaralhamento
@@ -260,7 +291,7 @@ async function vsReady() { // VERSUS: envia seu deck, espera o do adversário e 
   try { const opp = await netWait('deck'); await startVersus(opp); } catch (e) { if (e !== ABORT) throw e; }
 }
 async function startVersus(opp) {
-  const okD = d => d && Array.isArray(d.songs) && d.songs.length === 12 && new Set(d.songs).size === 12 && d.songs.every(id => SONG_BY_ID[id]) && Array.isArray(d.specs) && d.specs.length === 5 && new Set(d.specs).size === 5 && d.specs.every(k => SPECIALS[k]);
+  const okD = d => d && Array.isArray(d.songs) && d.songs.length === 12 && new Set(d.songs).size === 12 && d.songs.every(id => SONG_BY_ID[id] && inMode(id)) && Array.isArray(d.specs) && d.specs.length === 5 && new Set(d.specs).size === 5 && d.specs.every(k => SPECIALS[k]);
   if (!okD(opp)) { await modal('<p>O deck do adversário é inválido. A partida foi cancelada.</p>', [['OK', true, 'big']]); leaveVersus(); show('menu'); Snd.bgm('menu'); return; }
   vsOpp = opp; oppAv = AVATARS.includes(opp.av) ? opp.av : 'bot'; let seeds;
   if (Net.role === 'host') { seeds = { h: Math.random() * 2 ** 32 >>> 0, g: Math.random() * 2 ** 32 >>> 0 }; Net.send({ t: 'seeds', ...seeds }); }
@@ -415,7 +446,7 @@ async function startBattle(sameBot, versus) {
     const host = Net.role === 'host', mine = host ? vsSeeds.h : vsSeeds.g, theirs = host ? vsSeeds.g : vsSeeds.h;
     S = Eng.newGame([...pick.s], [...pick.e], vsOpp.songs, vsOpp.specs, true, { orderedB: true, rndP: mulberry(mine), rndB: mulberry(theirs), attacker: host ? 'P' : 'B' });
   } else {
-    botDeck = sameBot && botDeck ? botDeck : Eng.randomDeck(); const b = botDeck;
+    botDeck = sameBot && botDeck ? botDeck : Eng.randomDeck(modePool()); const b = botDeck;
     S = Eng.newGame([...pick.s], [...pick.e], b.songs, b.specs, true); // true: seu deck segue a ordem em que você escolheu as cartas
   }
   if (!VS) oppAv = myAv === 'bot' ? 'player' : 'bot'; // o Bot usa o robô (ou o astronauta, se você escolheu o robô)
