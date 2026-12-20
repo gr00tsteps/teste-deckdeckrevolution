@@ -281,8 +281,30 @@ function updateGameRadars() {
     radG[k].set(sum); $(t).textContent = sum[5]; skullsOn($(sk), sum[5]);
   }
 }
+/* ---------- ordem do deck (PC): reorganiza as músicas escolhidas arrastando ou com ▲ ▼ ---------- */
+function moveSong(from, to) { // a ordem do Set = ordem de compra na partida
+  const a = [...pick.s]; if (to < 0 || to >= a.length || from === to) return;
+  a.splice(to, 0, a.splice(from, 1)[0]); pick.s = new Set(a); Snd.play('select', 0.5); refresh();
+}
+function drawOrd() {
+  const a = [...pick.s], items = [];
+  for (let i = 0; i < DECK; i++) {
+    const s = SONG_BY_ID[a[i]];
+    items.push(s ? `<li draggable="true" data-i="${i}" style="--c:${(MODES.find(m => m[1] === s.lv) || [])[2] || '#fff'}"><b class="on">${i + 1}</b><img src="${img(s.id)}" alt="" draggable="false"><span class="ot"><em>${s.n}</em><small>${s.lv} ${s.lvn}</small></span><span class="mv"><button data-a="up" aria-label="Subir"${i ? '' : ' disabled'}>▲</button><button data-a="dn" aria-label="Descer"${i < a.length - 1 ? '' : ' disabled'}>▼</button></span><button class="rm" data-a="rm" aria-label="Remover">✕</button></li>`
+      : `<li class="empty"><b class="on">${i + 1}</b><span class="ot"><small>vazio</small></span></li>`);
+  }
+  $('#ordList').innerHTML = items.join('');
+}
+{ const L = $('#ordList'); let drag = null;
+  L.onclick = e => { const b = e.target.closest('button'), li = e.target.closest('li[data-i]'); if (!b || !li) return; const i = +li.dataset.i;
+    if (b.dataset.a === 'up') moveSong(i, i - 1); else if (b.dataset.a === 'dn') moveSong(i, i + 1); else if (b.dataset.a === 'rm') { pick.s.delete([...pick.s][i]); Snd.play('select', 0.5); refresh(); } };
+  L.ondragstart = e => { const li = e.target.closest('li[data-i]'); if (!li) return; drag = +li.dataset.i; li.classList.add('drag'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(drag)); };
+  L.ondragend = () => { drag = null; L.querySelectorAll('.drag,.over').forEach(x => x.classList.remove('drag', 'over')); };
+  L.ondragover = e => { const li = e.target.closest('li[data-i]'); if (drag === null || !li) return; e.preventDefault(); L.querySelectorAll('.over').forEach(x => x !== li && x.classList.remove('over')); li.classList.add('over'); };
+  L.ondrop = e => { const li = e.target.closest('li[data-i]'); if (drag === null || !li) return; e.preventDefault(); const from = drag; drag = null; moveSong(from, +li.dataset.i); };
+}
 function refresh() {
-  updateRadar();
+  updateRadar(); drawOrd();
   document.querySelectorAll('#build .card').forEach(c => { // numera as cartas escolhidas na ordem de escolha (= ordem de compra na partida)
     const set = pick[c.dataset.t], key = c.dataset.t === 's' ? +c.dataset.k : c.dataset.k, has = set.has(key);
     c.classList.toggle('sel', has); if (has) c.dataset.n = [...set].indexOf(key) + 1; else delete c.dataset.n; });
