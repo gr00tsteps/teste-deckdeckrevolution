@@ -12,7 +12,7 @@ body{background:#00c897;color:#fff;font:500 15px/1.4 var(--body);min-height:100v
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#00c897}
 #bg .deco{position:absolute;inset:0;background:url(../assets/ui/bg/deco.png) center/cover}
 #bg img{position:absolute;pointer-events:none}
-.cloud{bottom:0;left:0;width:100%;height:34vh;object-fit:cover;object-position:bottom}
+.cloud{bottom:0;left:0;width:100%;height:auto;min-height:18vh;max-height:46vh;object-fit:cover;object-position:bottom}
 .planet{opacity:.5;width:min(30vw,380px);animation:spin 90s linear infinite}
 .pl{left:-8vw;top:-6vh}.pr{right:-8vw;top:38vh;animation-direction:reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
