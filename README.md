@@ -123,3 +123,6 @@ Depois do personagem (SINGLE e VERSUS) o jogador escolhe a modalidade, que limit
 - **Filtro de versão** no montador de deck: faixa de logos (`assets/ui/versions/<versao>.png`) acima das cartas de música (especiais não entram). Clique filtra, novo clique limpa; versões sem cartas na modalidade escolhida ficam apagadas. "Aleatório" respeita a versão filtrada. Combina com as modalidades (Beginner…All).
 - **Shock Arrow:** `SHOCK` aponta para Boom Boom Dollar (Challenge) e smooooch (Challenge), como antes.
 - **Tutorial:** usa Firestorm (Expert) e Kyoufuu all back (Beginner) das novas cartas.
+
+## Cache (GitHub Pages)
+O `index.html` carrega CSS e JS com `?v=AAAAMMDDx`. **Ao subir mudanças no CSS/JS, troque esse valor** (em `index.html`, 7 ocorrências) para forçar os navegadores a baixarem os arquivos novos, evitando páginas com HTML novo e CSS/JS antigo.
