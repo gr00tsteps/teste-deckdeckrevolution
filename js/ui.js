@@ -108,8 +108,24 @@ const MODE_IDS = MODES.map(m => m[0]);
 let MODE = 'all'; // modalidade em uso na partida (no VERSUS é a que o anfitrião escolheu)
 const modePool = (m = MODE) => { const lv = (MODES.find(x => x[0] === m) || [])[1]; return lv ? SONGS.filter(s => s.lv === lv) : SONGS; };
 const inMode = (id, m = MODE) => modePool(m).some(s => s.id === id);
+/* ---------- filtro por versão do jogo (logos em assets/ui/versions/): vale só para as músicas; especiais não entram ---------- */
+let VER = null; // versão filtrada (null = todas)
+const vShow = s => inMode(s.id) && (!VER || s.v === VER);
+function applyFilter() { document.querySelectorAll('#gS > *').forEach(c => (c.hidden = !vShow(SONG_BY_ID[+c.dataset.k]))); }
+function drawVf() {
+  $('#vf').innerHTML = '<button class="vchip vall on" data-v="">Todas</button>' + VERSIONS.map(([id, n]) => `<button class="vchip" data-v="${id}" aria-label="${n}"><img src="assets/ui/versions/${id}.png" alt="${n}" loading="lazy"></button>`).join('');
+}
+function refreshVf(pool = modePool()) { // desativa versões sem cartas na modalidade; mostra a contagem no tooltip
+  if (VER && !pool.some(s => s.v === VER)) VER = null;
+  document.querySelectorAll('#vf .vchip').forEach(b => {
+    const v = b.dataset.v, n = v ? pool.filter(s => s.v === v).length : pool.length, name = v ? VERSIONS.find(x => x[0] === v)[1] : 'Todas as versões';
+    b.disabled = !n; b.title = `${name} · ${n} carta${n === 1 ? '' : 's'}`; b.classList.toggle('on', (VER || '') === v);
+  });
+}
+$('#vf').onclick = e => { const b = e.target.closest('.vchip'); if (!b || b.disabled) return; const v = b.dataset.v || null; VER = v && VER === v ? null : v; refreshVf(); applyFilter(); Snd.play('select', 0.5); $('#vf').closest('.bscroll').scrollTop = 0; };
+$('#vf').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); $('#vf').scrollLeft += e.deltaY; } }, { passive: false }); // roda do mouse rola a faixa na horizontal
 function applyMode() { // filtra o catálogo do montador de deck e recalcula o Groove Radar
-  const pool = modePool(); document.querySelectorAll('#gS > *').forEach(c => (c.hidden = !inMode(+c.dataset.k)));
+  const pool = modePool(); refreshVf(pool); applyFilter();
   [...pick.s].forEach(id => !inMode(id) && pick.s.delete(id));
   RAD_MAX = SK.map((_, i) => pool.map(s => s.s[i]).sort((a, b) => b - a).slice(0, DECK).reduce((a, b) => a + b, 0));
   const tag = $('#modeTag'); tag.hidden = false; tag.src = `assets/ui/diff/${MODE}.png`; tag.alt = MODE;
@@ -275,14 +291,17 @@ function refresh() {
   const ok = pick.s.size === 12 && pick.e.size === 5; if (!$('#build').classList.contains('locked')) { $('#play').disabled = !ok; $('#play').textContent = VS ? 'Pronto ▶' : 'Jogar vs Bot ▶'; }
   $('#hint').textContent = ok ? 'Deck completo! As cartas virão na ordem numerada. Clique em "' + (VS ? 'Pronto' : 'Jogar vs Bot') + '".' : `Escolha 12 músicas e 5 especiais — a ordem em que você escolhe é a ordem em que serão compradas. ${TOUCH ? 'Toque na lupa 🔍 para ampliar uma carta.' : 'Passe o mouse sobre uma carta para ampliar.'}`;
 }
-$('#gS').append(...SONGS.slice().sort((a, b) => a.lvn - b.lvn || a.n.localeCompare(b.n)).map(s => tile(s.id, 's', s.id)));
+drawVf(); refreshVf();
+const VI = Object.fromEntries(VERSIONS.map((v, i) => [v[0], i]));
+$('#gS').append(...SONGS.slice().sort((a, b) => VI[a.v] - VI[b.v] || a.n.localeCompare(b.n) || a.lvn - b.lvn).map(s => tile(s.id, 's', s.id))); // por versão, depois música, depois nível
 $('#gE').append(...SPEC_KEYS.map(k => tile(SPECIALS[k].id, 'e', k)));
 document.querySelectorAll('.tab').forEach(t => (t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
-  $('#gS').hidden = t.dataset.t !== 's'; $('#gE').hidden = t.dataset.t !== 'e';
+  $('#gS').hidden = t.dataset.t !== 's'; $('#gE').hidden = t.dataset.t !== 'e'; $('#vf').hidden = t.dataset.t !== 's';
 }));
 $('#clr').onclick = () => { pick.s.clear(); pick.e.clear(); refresh(); };
-$('#rnd').onclick = () => { const r = Eng.randomDeck(modePool()); pick.s = new Set(r.songs); pick.e = new Set(r.specs); Snd.play('select'); refresh(); };
+// Aleatório respeita o filtro de versão quando ele tem cartas suficientes
+$('#rnd').onclick = () => { const pool = modePool().filter(s => !VER || s.v === VER), r = Eng.randomDeck(pool.length >= DECK ? pool : modePool()); pick.s = new Set(r.songs); pick.e = new Set(r.specs); Snd.play('select'); refresh(); };
 $('#bk').onclick = () => goMenu(true);
 $('#play').onclick = () => (VS ? vsReady() : startBattle());
 async function vsReady() { // VERSUS: envia seu deck, espera o do adversário e a semente do embaralhamento

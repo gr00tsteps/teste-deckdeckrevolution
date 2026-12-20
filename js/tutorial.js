@@ -1,11 +1,13 @@
 /* Tutorial interativo ("Como jogar"). Usa o motor real (Eng.resolve) com as cartas
    Firestorm, Kyoufuu all back e Reverse Mode, então os números mostrados são os da regra de verdade. */
 const TUT = { i: 0, g: 0, done: {} };
-const FIRE = 1169, KYO = 19, GATES = new Set([2, 8]); // passos que exigem uma ação do jogador
+const byF = f => SONGS.find(s => s.f.endsWith(f)).id; // acha a carta pelo nome do arquivo
+const FIRE = byF('firestorm-exp-16'), KYO = byF('kyoufuu-beg-01'), GATES = new Set([2, 8]); // passos que exigem uma ação do jogador
 let TD;
 const tel = id => document.getElementById(id);
 const tcard = id => ({ id, v: [...SONG_BY_ID[id].s] });
-const tgame = () => Eng.newGame([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ['rev', 'slow', 'surv', 'duo', 'roul'], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], []);
+const TIDS = SONGS.filter(s => s.id !== FIRE && s.id !== KYO).slice(0, 12).map(s => s.id); // 12 cartas de enchimento dos decks do tutorial
+const tgame = () => Eng.newGame(TIDS, ['rev', 'slow', 'surv', 'duo', 'roul'], TIDS, []);
 const tsl = (ms, g) => new Promise(r => setTimeout(() => r(g === TUT.g), ms)); // true se o passo ainda é o atual
 const tStop = () => { TUT.g++; $('#judge').classList.remove('go'); };
 
@@ -19,7 +21,7 @@ function tData() {
 /* ---------- Groove Radar do tutorial (mesmo desenho da batalha) ---------- */
 const radT = { B: mkRadar(tel('toRsvg'), 'to', { fill: '#ff5470', stroke: '#ffc2cc', compact: true }), P: mkRadar(tel('tmRsvg'), 'tm', { compact: true }) };
 fillSkulls(tel('toSk')); fillSkulls(tel('tmSk'));
-const OTH = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(tcard); // as outras 11 cartas de cada deck do tutorial
+const OTH = TIDS.slice(0, 11).map(tcard); // as outras 11 cartas de cada deck do tutorial
 function tRad(b, m) { // b / m: cartas vivas de cada lado (null = esconde o radar daquele lado)
   [['B', 'to', b], ['P', 'tm', m]].forEach(([k, p, cards]) => {
     tel(p + 'Rad').hidden = !cards; if (!cards) return;

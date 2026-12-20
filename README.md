@@ -116,3 +116,10 @@ Antes de montar o deck (SINGLE e VERSUS) o jogador escolhe a modalidade: **Begin
 
 ## Modalidades
 Depois do personagem (SINGLE e VERSUS) o jogador escolhe a modalidade, que limita as músicas disponíveis na montagem do deck (e no deck aleatório/do Bot): **Beginner, Basic, Difficult, Expert, Challenge** (só cartas daquele nível) ou **All** (todas). No VERSUS quem criou a sala escolhe e o convidado aguarda; os decks recebidos são validados contra a modalidade. Arte dos botões em `assets/ui/diff/<modo>_off.png` / `_on.png` (cor do nível a 75 % de opacidade ao selecionar (branco para All)).
+
+## Cartas novas e filtro por versão
+- **Catálogo:** 358 cartas (80 músicas × dificuldades Beginner/Basic/Difficult/Expert/Challenge) em `assets/cards/<versao>/<musica>-<dif>-<nivel>.webp` (ex.: `ddr-1st-mix/butterfly-bas-05.webp`), 20 versões, de 1st Mix a WORLD. Especiais em `assets/cards/especiais/`, carta da lição em `assets/cards/tutorial/` (ainda sem uso).
+- **Dados:** `js/data.js` (`SONGS`, `META`, `VERSIONS`, `SPEC_FILE`). Cada carta tem `v` (versão) e `f` (arquivo); skills, Max Combo e BPM foram lidos das próprias imagens (OCR + conferência). Quando a carta mostra faixa de BPM (ex.: 143 - 172), vale o **maior** valor (desempate).
+- **Filtro de versão** no montador de deck: faixa de logos (`assets/ui/versions/<versao>.png`) acima das cartas de música (especiais não entram). Clique filtra, novo clique limpa; versões sem cartas na modalidade escolhida ficam apagadas. "Aleatório" respeita a versão filtrada. Combina com as modalidades (Beginner…All).
+- **Shock Arrow:** `SHOCK` aponta para Boom Boom Dollar (Challenge) e smooooch (Challenge), como antes.
+- **Tutorial:** usa Firestorm (Expert) e Kyoufuu all back (Beginner) das novas cartas.
