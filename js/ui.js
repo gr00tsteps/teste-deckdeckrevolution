@@ -17,7 +17,7 @@ const AVATARS = ['player', 'bot', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6'], avSrc = a
 const AV_NAME = { player: 'Baby-Lon', bot: 'Louis-Concent III', c1: 'Alice', c2: 'Afro/Disco', c3: 'Gus', c4: 'Ruby', c5: 'Queen Zukin', c6: 'Julio' };
 let myAv = 'player', oppAv = 'bot', charNext = null, charBack = null;
 try { const a = localStorage.getItem('ddr-avatar'); if (AVATARS.includes(a)) myAv = a; } catch (e) {}
-const MENUISH = new Set(['menu', 'mode', 'vsel', 'vsh', 'vsj']); // telas com o visual do menu inicial
+const MENUISH = new Set(['menu', 'modes', 'mode', 'vsel', 'vsh', 'vsj']); // telas com o visual do menu inicial
 const show = id => {
   document.querySelectorAll('.scr').forEach(s => (s.hidden = s.id !== id));
   document.body.className = id + (MENUISH.has(id) ? ' menu' : '') + (VS ? ' vsm' : ''); $('#bH').hidden = MENUISH.has(id); $('#bR').hidden = id !== 'battle' || VS;
@@ -95,8 +95,10 @@ function enter() {
 }
 if (TOUCH) $('#prompt').textContent = 'TOQUE PARA COMEÇAR';
 document.addEventListener('click', enter); document.addEventListener('keydown', enter); // 'click' (e não pointerdown): o toque que abre o menu não atinge o botão que aparece embaixo
-$('#go').onclick = () => { Snd.play('screen'); show('mode'); };
-$('#mBack').onclick = () => show('menu');
+$('#go').onclick = () => { Snd.play('screen'); show('modes'); };
+$('#pBack').onclick = () => show('menu');
+$('#pQuick').onclick = () => { Snd.play('screen'); show('mode'); };
+$('#mBack').onclick = () => show('modes');
 $('#mSingle').onclick = () => { VS = false; Snd.play('screen'); const toBuild = () => { Snd.bgm('build'); lockBuilder(false); show('build'); refresh(); };
   const toChar = () => openChar(() => openDiff(toBuild, toChar), () => show('mode')); toChar(); };
 /* ---------- modalidades: limitam as músicas disponíveis (Beginner, Basic, Difficult, Expert, Challenge ou All) ---------- */
